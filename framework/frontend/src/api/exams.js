@@ -1,4 +1,5 @@
 import request from '@/utils/request'
+import { downloadJson } from '@/utils/downloadJson.js'
 const root = '/exams'
 export const listExams = (page = 1) => request.get(root, { params: { page } })
 export const examReviews = params => request.get(root + '/reviews', { params })
@@ -13,7 +14,7 @@ export const examParticipants = (id, page = 1) => request.get(`${root}/${id}/par
 export const examAttempts = (id, page = 1) => request.get(`${root}/${id}/attempts`, { params: { page } })
 export const examHistory = (page = 1) => request.get(root + '/history', { params: { page } })
 export const beginExam = id => request.post(`${root}/${id}/begin`, { fullscreen: true })
-export const getExamAttempt = id => request.get(`${root}/attempts/${id}`)
+export const getExamAttempt = (id, signal) => request.get(`${root}/attempts/${id}`, { signal })
 export const syncExam = (id, body) => request.post(`${root}/attempts/${id}/sync`, body, { quiet: true })
 export const submitExam = (id, sequence) => request.post(`${root}/attempts/${id}/submit`, { expected_sequence: sequence })
 export const examStation = () => request.get(root + '/station')
@@ -34,6 +35,5 @@ export function reportExamExit(id, events) {
 }
 export async function downloadExam(id) {
   const content = await request.get(`${root}/attempts/${id}/log.json`)
-  const url = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type: 'application/json;charset=utf-8' }))
-  const anchor = document.createElement('a'); anchor.href = url; anchor.download = `exam-${id}.json`; anchor.click(); URL.revokeObjectURL(url)
+  downloadJson(content, `exam-${id}.json`)
 }

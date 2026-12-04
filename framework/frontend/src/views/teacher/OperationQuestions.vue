@@ -1,8 +1,8 @@
 <template>
   <section class="op-page" :aria-busy="loading">
 
-    <header class="op-heading"><div><h1>操作学习</h1><p class="op-muted">操作题库 · 设置题目，录制标准答案，再发布给指定班级。</p></div><router-link :to="newLocation" class="op-primary-link">＋ 新建操作题</router-link></header>
-    <nav class="learning-tabs" aria-label="操作学习管理"><strong aria-current="page">操作题库</strong><router-link to="/operations/reviews">操作批改</router-link></nav>
+    <header class="op-heading"><div><h1>操作学习</h1></div><router-link :to="newLocation" class="op-primary-link">＋ 新建操作题</router-link></header>
+    <nav class="swjtu-tabs learning-tabs" aria-label="操作学习管理"><strong class="swjtu-tabs__item is-active" aria-current="page">操作题库</strong><router-link class="swjtu-tabs__item" to="/operations/reviews">操作批改</router-link></nav>
     <div class="op-panel">
       <div class="op-toolbar">
         <form class="op-search" role="search" @submit.prevent="applyFilters"><el-input v-model="search" name="operation-search" aria-label="按题目标题或班级搜索" maxlength="200" placeholder="搜索标题或班级…" clearable autocomplete="off" @clear="applyFilters" /><el-button native-type="submit" :loading="loading">搜索</el-button></form>
@@ -16,7 +16,7 @@
           <el-table-column label="目标班级" min-width="180"><template #default="{ row }"><div v-if="row.classes.length" class="op-tags"><el-tag v-for="name in row.classes" :key="name" type="info" effect="plain">{{ name }}</el-tag></div><span v-else class="op-muted">尚未设置</span></template></el-table-column>
           <el-table-column label="操作" min-width="220"><template #default="{ row }"><div class="op-row-actions"><router-link :to="destination(row.id, 'review')">查看题目</router-link><router-link v-if="!row.disabled" :to="destination(row.id)">{{ row.status === 'published' ? '修改题目' : '编辑草稿' }}</router-link><el-button v-if="!row.disabled" link type="danger" :disabled="working" @click="disable(row)">停用</el-button><el-button link type="danger" :disabled="working" @click="remove(row)">{{ row.disabled ? '强制删除' : '删除' }}</el-button></div></template></el-table-column>
         </el-table>
-        <div v-else-if="!loading && !notice" class="op-empty"><h2>{{ filtered ? '没有找到匹配的题目' : '还没有操作题' }}</h2><p>{{ filtered ? '试试其他关键词，或清除筛选查看全部题目。' : '从一道练习开始：填写任务，操作站场录制答案，然后发布。' }}</p><el-button v-if="filtered" @click="clearFilters">清除筛选</el-button><router-link v-else :to="newLocation" class="op-primary-link">新建第一道题</router-link></div>
+        <div v-else-if="!loading && !notice" class="op-empty"><h2>{{ filtered ? '没有找到匹配的题目' : '暂无操作题' }}</h2><p v-if="filtered">试试其他关键词，或清除筛选查看全部题目。</p><el-button v-if="filtered" @click="clearFilters">清除筛选</el-button><router-link v-else :to="newLocation" class="op-primary-link">新建第一道题</router-link></div>
       </div>
       <ListPager :page="page" :total="total" @change="changePage" />
     </div>

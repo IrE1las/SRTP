@@ -133,31 +133,33 @@
         }}</span>
       </footer>
     </form>
-    <div
-      v-if="feedback"
-      class="feedback-panel"
-      :class="feedback.correct ? 'is-correct' : 'is-wrong'"
-    >
-      <div class="feedback-heading">
-        <strong role="status">{{
-          feedback.correct ? '✓ 回答正确' : '× 回答错误'
-        }}</strong
-        ><button @click="$emit('retry', entry)">重新练习</button>
-      </div>
-      <p>
-        <span>正确答案</span>{{ answerText(question, feedback.correct_answer) }}
-      </p>
-      <details :open="!feedback.correct">
-        <summary>答案解析</summary>
-        <div>
-          {{
-            feedback.explanation ||
-            feedback.answer_evidence ||
-            '本题暂未提供文字解析，可结合教材复习。'
-          }}
+    <Transition name="swjtu-fade">
+      <div
+        v-if="feedback"
+        class="feedback-panel"
+        :class="feedback.correct ? 'is-correct' : 'is-wrong'"
+      >
+        <div class="feedback-heading">
+          <strong role="status">{{
+            feedback.correct ? '✓ 回答正确' : '× 回答错误'
+          }}</strong
+          ><button @click="$emit('retry', entry)">重新练习</button>
         </div>
-      </details>
-    </div>
+        <p>
+          <span>正确答案</span>{{ answerText(question, feedback.correct_answer) }}
+        </p>
+        <details :open="!feedback.correct">
+          <summary>答案解析</summary>
+          <div>
+            {{
+              feedback.explanation ||
+              feedback.answer_evidence ||
+              '本题暂未提供文字解析，可结合教材复习。'
+            }}
+          </div>
+        </details>
+      </div>
+    </Transition>
     <p v-if="entry.error" class="question-error" role="alert">
       {{ entry.error }}
     </p>

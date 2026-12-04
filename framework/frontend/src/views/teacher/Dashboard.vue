@@ -1,17 +1,32 @@
 <template>
   <div class="teacher-dashboard">
-  <div class="section-title-row"><div><h2>教学数据概览</h2></div><router-link to="/teacher/chapter-bank">管理客观题库 ↗</router-link></div>
-  <el-alert v-if="notice" :title="notice" type="error" :closable="false" />
-  <el-card shadow="never" v-loading="loading" class="statistics-card">
-    <template #header><strong>教学统计</strong></template>
-    <el-row :gutter="16">
-      <el-col :span="6"><el-statistic title="客观题数量" :value="stats.question_count || 0" /></el-col>
-      <el-col :span="6"><el-statistic title="已交卷答卷" :value="stats.submitted_count || 0" /></el-col>
-      <el-col :span="6"><el-statistic title="待发布成绩" :value="stats.pending_count || 0" /></el-col>
-      <el-col :span="6"><el-statistic title="已发布成绩" :value="stats.published_count || 0" /></el-col>
-    </el-row>
-  </el-card>
-  <div class="teacher-actions"><router-link to="/teacher/chapter-bank"><strong>管理客观题库</strong></router-link><router-link to="/exams/grading"><strong>进入考试批阅</strong></router-link></div>
+    <div class="section-title-row">
+      <div class="swjtu-section-pill">
+        <span>教学统计概览</span>
+        <span class="swjtu-section-pill__en">TEACHING METRICS</span>
+      </div>
+      <router-link to="/teacher/chapter-bank">客观题库管理 ↗</router-link>
+    </div>
+    <el-alert v-if="notice" :title="notice" type="error" :closable="false" />
+    <el-card shadow="never" v-loading="loading" class="statistics-card">
+      <template #header><strong>教学统计</strong></template>
+      <el-row :gutter="16">
+        <el-col :span="6"><el-statistic title="客观题数量" :value="stats.question_count || 0" /></el-col>
+        <el-col :span="6"><el-statistic title="已交卷答卷" :value="stats.submitted_count || 0" /></el-col>
+        <el-col :span="6"><el-statistic title="待发布成绩" :value="stats.pending_count || 0" /></el-col>
+        <el-col :span="6"><el-statistic title="已发布成绩" :value="stats.published_count || 0" /></el-col>
+      </el-row>
+    </el-card>
+    <div class="teacher-actions">
+      <router-link to="/teacher/chapter-bank">
+        <span class="action-code">01 · QUESTION BANK</span>
+        <strong>管理客观题库</strong>
+      </router-link>
+      <router-link to="/exams/grading">
+        <span class="action-code">02 · EXAM GRADING</span>
+        <strong>进入考试批阅</strong>
+      </router-link>
+    </div>
   </div>
 </template>
 
@@ -38,10 +53,40 @@ onMounted(async () => {
 })
 </script>
 <style scoped>
-.teacher-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.teacher-actions a { background: white; border: 1px solid #e6ebf1; border-radius: 9px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
-.teacher-actions strong { font-size: var(--ui-text-lead); font-weight: 500; color: #19334d; }
-.teacher-actions span { color: #586f82; font-size: var(--ui-text-base); line-height: 1.8; }
-.teacher-actions a:hover { border-color: #9fc6e0; }
+.teacher-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.teacher-actions a {
+  background: var(--swjtu-surface);
+  border: 1px solid var(--swjtu-border);
+  border-top: 3px solid var(--swjtu-cobalt);
+  border-radius: var(--swjtu-radius-lg);
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--swjtu-shadow-xs);
+  transition: transform var(--swjtu-dur-base) var(--swjtu-ease-base),
+              border-color var(--swjtu-dur-fast) var(--swjtu-ease-fast),
+              box-shadow var(--swjtu-dur-base) var(--swjtu-ease-base);
+}
+.action-code {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--swjtu-cobalt);
+}
+.teacher-actions strong {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--swjtu-ink);
+}
+.teacher-actions a:hover {
+  transform: translateY(-2px);
+  border-color: var(--swjtu-cobalt);
+  box-shadow: var(--swjtu-shadow-md);
+}
 @media (max-width: 600px) { .teacher-actions { grid-template-columns: 1fr; } }
 </style>

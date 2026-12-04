@@ -1,10 +1,39 @@
-param([switch]$NoBrowser)
+param(
+    [switch]$NoBrowser,
+    [ValidateRange(1,65535)][int]$BackendPort = 8000,
+    [ValidateRange(1,65535)][int]$FrontendPort = 5173
+)
 $ErrorActionPreference = 'Stop'
 $projectRoot = $PSScriptRoot
 $runtimeDir = Join-Path $projectRoot '.runtime'
 $backendDir = Join-Path $projectRoot 'framework\backend'
 $frontendDir = Join-Path $projectRoot 'framework\frontend'
 $pythonExe = Join-Path $runtimeDir 'venv\Scripts\python.exe'
+$backendPortExplicit = $PSBoundParameters.ContainsKey('BackendPort')
+. (Join-Path $projectRoot 'tools\local_services.ps1')
+if ($backendPortExplicit -and $BackendPort -eq $FrontendPort) { throw 'Backend and frontend ports must differ.' }
+$serviceLock = Enter-SrtpServiceLock $runtimeDir
+try {
+$record = Join-Path $runtimeDir 'services.json'
+if (Test-Path -LiteralPath $record) {
+    $previous = Get-Content -LiteralPath $record -Raw | ConvertFrom-Json
+    if ($previous.backendPort) {
+        foreach ($name in @('backend','frontend')) {
+            $identity = $previous.$name
+            $processInfo = Get-SrtpServiceProcess $identity.pid
+            if ((Test-SrtpService $processInfo $name $projectRoot) -and
+                (New-SrtpServiceIdentity $processInfo).created -eq $identity.created) {
+                if (-not $backendPortExplicit -and $previous.frontendPort -eq $FrontendPort) {
+                    $BackendPort = $previous.backendPort
+                }
+                if ($previous.backendPort -ne $BackendPort -or $previous.frontendPort -ne $FrontendPort) {
+                    throw 'Stop the existing project services before selecting different ports.'
+                }
+                break
+            }
+        }
+    }
+}
 
 function Test-PythonBase([string[]]$base) {
     try {
@@ -62,14 +91,20 @@ if ($envText -notmatch '(?m)^SECRET_KEY=\S+$' -or $envText -match 'SECRET_KEY=re
     Write-Host '[launch] Generated a machine-local random SECRET_KEY.'
 }
 
-# Frontend dependencies: run npm ci when node_modules is missing.
 $nodeExe = (Get-Command node.exe -ErrorAction Stop).Source
 $vitePath = Join-Path $frontendDir 'node_modules\vite\bin\vite.js'
-if (-not (Test-Path -LiteralPath $vitePath)) {
-    Write-Host '[launch] First run: installing frontend dependencies (npm ci) ...'
+$frontendHash = (Get-FileHash -Algorithm SHA256 (Join-Path $frontendDir 'package-lock.json')).Hash
+$frontendMarker = Join-Path $runtimeDir 'frontend.sha256'
+if (-not (Test-Path -LiteralPath $vitePath) -or -not (Test-Path -LiteralPath $frontendMarker) -or
+    (Get-Content -LiteralPath $frontendMarker -Raw).Trim() -ne $frontendHash) {
+    if (Get-NetTCPConnection -State Listen -LocalPort $FrontendPort -ErrorAction SilentlyContinue) {
+        throw 'Stop the frontend before updating its dependencies, then retry.'
+    }
+    Write-Host '[launch] Installing frontend dependencies (first run or lock file updated) ...'
     $npmExe = (Get-Command npm.cmd -ErrorAction Stop).Source
     & $npmExe --prefix $frontendDir ci
     if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency installation failed. Check your network and try again.' }
+    $frontendHash | Set-Content -LiteralPath $frontendMarker -Encoding ascii
 }
 
 New-Item -ItemType Directory -Path (Join-Path $runtimeDir 'tmp') -Force | Out-Null
@@ -78,41 +113,88 @@ $env:TMP = $env:TEMP
 $env:PYTHONDONTWRITEBYTECODE = '1'
 $env:DATABASE_URL = 'sqlite:///' + (Join-Path $backendDir 'railway.db').Replace('\','/')
 
-function Start-ProjectService($Port, $Executable, $Arguments, $Directory, $Name) {
+function Get-ProjectListener($Port, $Name) {
     $listener = Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($listener) {
-        $processInfo = Get-CimInstance Win32_Process -Filter "ProcessId = $($listener.OwningProcess)"
-        # Windows venv uses a launcher which may spawn the base Python interpreter.
-        if ($Name -eq 'backend' -and $processInfo.CommandLine -like '*uvicorn main:app*') {
-            $parentInfo = Get-CimInstance Win32_Process -Filter "ProcessId = $($processInfo.ParentProcessId)"
-            if ($parentInfo.ExecutablePath -eq $Executable -and $parentInfo.CommandLine -like '*uvicorn main:app*') {
-                return $parentInfo.ProcessId
+        $processInfo = Get-SrtpServiceProcess $listener.OwningProcess
+        if (Test-SrtpService $processInfo $Name $projectRoot) { return $processInfo }
+        if ($Name -eq 'backend' -and $processInfo.CommandLine -like '*-m uvicorn main:app*') {
+            $parentInfo = Get-SrtpServiceProcess $processInfo.ParentProcessId
+            if ((Test-SrtpService $parentInfo $Name $projectRoot) -and $parentInfo.CreationDate -le $processInfo.CreationDate) {
+                return $parentInfo
             }
         }
-        if ($processInfo.ExecutablePath -ne $Executable -or ($Name -eq 'frontend' -and $processInfo.CommandLine -notlike "*$projectRoot*")) {
-            throw "Port $Port is used by another process; it was not stopped."
-        }
-        return $listener.OwningProcess
+        throw "Port $Port is used by another process."
     }
-    $process = Start-Process -FilePath $Executable -ArgumentList $Arguments -WorkingDirectory $Directory -WindowStyle Hidden -RedirectStandardOutput (Join-Path $runtimeDir "$Name.log") -RedirectStandardError (Join-Path $runtimeDir "$Name.error.log")
-    return $process.Id
-}
-$backendPid = Start-ProjectService 8000 $pythonExe '-m uvicorn main:app --host 127.0.0.1 --port 8000' $backendDir 'backend'
-$frontendPid = Start-ProjectService 5173 $nodeExe ('"' + $vitePath + '" --host 127.0.0.1 --port 5173 --strictPort') $frontendDir 'frontend'
-@{backend=$backendPid;frontend=$frontendPid} | ConvertTo-Json | Set-Content (Join-Path $runtimeDir 'services.json')
-foreach ($url in @('http://127.0.0.1:8000/api/health','http://127.0.0.1:5173/')) {
-    $ready = $false
-    for ($attempt=0; $attempt -lt 30; $attempt++) {
-        try { $response=Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 2; if($response.StatusCode -eq 200){$ready=$true;break} } catch {}
-        Start-Sleep -Milliseconds 500
-    }
-    if(-not $ready){throw "Service did not become ready: $url. Inspect .runtime logs."}
 }
 
-# First run on a fresh database: import the reviewed shunting table and lab topics.
-Write-Host '[launch] Checking local teaching data (skipped when already present) ...'
-& $pythonExe (Join-Path $backendDir 'scripts\seed_local_data.py')
-if ($LASTEXITCODE -ne 0) { throw 'Local data bootstrap failed. Inspect .runtime logs.' }
+function Start-ProjectService($Port, $Executable, $Arguments, $Directory, $Name, $Url) {
+    $info = Get-ProjectListener $Port $Name
+    if ($info) {
+        $identity = New-SrtpServiceIdentity $info
+    } else {
+        $process = Start-Process -FilePath $Executable -ArgumentList $Arguments -WorkingDirectory $Directory -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runtimeDir "$Name.log") -RedirectStandardError (Join-Path $runtimeDir "$Name.error.log")
+        $info = Get-SrtpServiceProcess $process.Id
+        if (-not (Test-SrtpService $info $Name $projectRoot)) {
+            if (-not $process.HasExited) { $process.Kill() }
+            throw "Could not identify the new $Name process."
+        }
+        $identity = New-SrtpServiceIdentity $info
+        $started[$Name] = $identity
+    }
+    $ready = $false
+    for ($attempt=0; $attempt -lt 30; $attempt++) {
+        $listener = Get-ProjectListener $Port $Name
+        if ($listener -and (New-SrtpServiceIdentity $listener).created -eq $identity.created -and
+            $listener.ProcessId -eq $identity.pid) {
+            try {
+                $response = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 2
+                if ($response.StatusCode -eq 200) { $ready = $true; break }
+            } catch {}
+        }
+        Start-Sleep -Milliseconds 500
+    }
+    if (-not $ready) { throw "Service did not become ready: $Url. Inspect .runtime logs." }
+    return $identity
+}
+
+$started = @{}
+try {
+    $null = Get-ProjectListener $FrontendPort 'frontend'
+    if ($BackendPort -eq $FrontendPort) {
+        $BackendPort = Find-SrtpAlternateBackendPort $FrontendPort
+    } elseif (-not (Get-ProjectListener $BackendPort 'backend')) {
+        $bindResult = Get-SrtpLoopbackBindResult $BackendPort
+        if ($bindResult -eq [Net.Sockets.SocketError]::AccessDenied -and -not $backendPortExplicit) {
+            $reservedPort = $BackendPort
+            $BackendPort = Find-SrtpAlternateBackendPort $FrontendPort
+            Write-Host "[launch] Windows denied access to backend port $reservedPort; using $BackendPort."
+        } elseif ($bindResult -ne [Net.Sockets.SocketError]::Success) {
+            throw "Cannot bind backend port ${BackendPort}: $bindResult."
+        }
+    }
+    $env:SRTP_LOCAL_BACKEND_PORT = [string]$BackendPort
+    $frontendUrl = "http://127.0.0.1:$FrontendPort"
+    $backendUrl = "http://127.0.0.1:$BackendPort"
+    $backend = Start-ProjectService $BackendPort $pythonExe "-m uvicorn main:app --host 127.0.0.1 --port $BackendPort" $backendDir 'backend' "$backendUrl/api/health"
+    $frontend = Start-ProjectService $FrontendPort $nodeExe ('"' + $vitePath + '" --host 127.0.0.1 --port ' + $FrontendPort + ' --strictPort') $frontendDir 'frontend' "$frontendUrl/"
+    Write-Host '[launch] Checking local teaching data ...'
+    & $pythonExe (Join-Path $backendDir 'scripts\seed_local_data.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Local data bootstrap failed. Inspect .runtime logs.' }
+    $temporary = Join-Path $runtimeDir 'services.json.tmp'
+    @{ backend=$backend; frontend=$frontend; backendPort=$BackendPort; frontendPort=$FrontendPort } |
+        ConvertTo-Json | Set-Content -LiteralPath $temporary -Encoding utf8
+    if (Test-Path -LiteralPath $record) { [IO.File]::Replace($temporary, $record, [NullString]::Value) }
+    else { [IO.File]::Move($temporary, $record) }
+} catch {
+    foreach ($name in @('frontend','backend')) {
+        try { Stop-SrtpService $started[$name] $name $projectRoot } catch { Write-Warning $_.Exception.Message }
+    }
+    throw
+}
+} finally {
+    $serviceLock.Dispose()
+}
 
 if (-not $NoBrowser) {
     $edgeCandidates = @(
@@ -122,16 +204,16 @@ if (-not $NoBrowser) {
     $edgeExe = $edgeCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
     if ($edgeExe) {
         $profile = Join-Path $runtimeDir 'browser-profile'
-        Start-Process -FilePath $edgeExe -ArgumentList ('--user-data-dir="' + $profile + '" --no-first-run --new-window http://127.0.0.1:5173/admin')
+        Start-Process -FilePath $edgeExe -ArgumentList ('--user-data-dir="' + $profile + '" --no-first-run --new-window ' + $frontendUrl + '/admin')
     } else {
         Write-Host 'Edge was not found; opening the default browser instead.'
-        Start-Process 'http://127.0.0.1:5173/admin'
+        Start-Process "$frontendUrl/admin"
     }
 }
 Write-Host ''
 Write-Host 'SRTP started. Open in your browser:'
-Write-Host '  Web page:  http://127.0.0.1:5173/'
-Write-Host '  Admin:     http://127.0.0.1:5173/admin'
-Write-Host '  API docs:  http://127.0.0.1:8000/docs'
+Write-Host "  Web page:  $frontendUrl/"
+Write-Host "  Admin:     $frontendUrl/admin"
+Write-Host "  API docs:  $backendUrl/docs"
 Write-Host '  Account:   admin / 00000000'
 Write-Host ''

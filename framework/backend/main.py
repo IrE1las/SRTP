@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.schema import CreateIndex
 
 from app.api import admin, ai_scores, auth, exercise_runtime, exercises, interlocking, settings, statistics
 from app.api import shunting_data, shunting_questions
@@ -23,6 +24,7 @@ from app.services import exams as exam_service
 from app.core.database import Base, SessionLocal, engine
 from app.core.security import get_password_hash
 from app.models.user import User
+from app.models.exam import pending_exit_index
 from app.services.interlocking.seed_service import seed_default_station
 import app.models  # noqa: F401 - imported so metadata includes all ORM tables
 
@@ -79,6 +81,9 @@ def on_startup() -> None:
     from app.services.operation_assessment.upgrade import upgrade as upgrade_assessment
     upgrade_assessment(engine)
     Base.metadata.create_all(bind=engine)
+    if engine.dialect.name == 'sqlite':
+        with engine.begin() as connection:
+            connection.execute(CreateIndex(pending_exit_index, if_not_exists=True))
     from app.services.knowledge_library import adopt_builtin
     with SessionLocal() as db:
         adopt_builtin(db)
@@ -127,7 +132,8 @@ app.include_router(operation_learning.router, prefix='/api/operation-learning', 
 app.include_router(exams.router, prefix='/api/exams', tags=['formal-exams'])
 
 def _settle_exams():
-    with SessionLocal() as db, exam_service.ops.LOCK:
+    simulation_console.expire_idle_sessions()
+    with SessionLocal() as db:
         exam_service.settle_all(db)
 
 async def _exam_clock():

@@ -212,13 +212,16 @@ onMounted(loadSettings)
 .settings-title {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
-  font-size: var(--ui-text-md);
+  font-size: var(--swjtu-text-h1);
+  font-weight: 600;
+  color: var(--swjtu-ink);
 }
 
 .settings-card {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  border-top: 3px solid var(--swjtu-cobalt) !important;
 }
 
 .card-header-content {
@@ -233,9 +236,9 @@ onMounted(loadSettings)
   justify-content: center;
   width: 38px;
   height: 38px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #e8f0fe, #d2e3fc);
-  color: #1a73e8;
+  border-radius: 8px;
+  background: var(--swjtu-tint);
+  color: var(--swjtu-cobalt);
   font-size: var(--ui-text-md);
 }
 

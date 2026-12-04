@@ -5,15 +5,40 @@ runtime tests intentionally keep using the unmodified reference package.
 """
 from contextlib import contextmanager
 from copy import deepcopy
+from types import SimpleNamespace
 
 import pytest
+from fastapi import HTTPException
 
+from app.api import simulation_console as free_console
 from app.services.simulation_console.clock import at
 from app.services.simulation_console.console_commands import operate
 from app.services.simulation_console.console_runtime import ConsoleSimulationService
 from app.services.simulation_console.console_station import console_station_package
 from app.services.simulation_console.reference_station import reference_station_package
 from app.services.simulation_console.runtime import SimulationError
+
+
+def test_free_console_releases_idle_state_but_preserves_inflight_and_active_replays(monkeypatch):
+    engine = ConsoleSimulationService(console_station_package())
+    clock = [0.]
+    for name, value in (('reference_service', engine), ('_last_activity', {}), ('_in_flight', {}),
+                        ('_next_sweep', 0.), ('monotonic', lambda: clock[0])):
+        monkeypatch.setattr(free_console, name, value)
+    student = SimpleNamespace(id=31, role='student')
+    active, idle, in_flight = [
+        free_console.create_session(free_console.SessionRequest(), student)['session_id']
+        for _ in range(3)
+    ]
+    clock[0] = free_console.IDLE_SECONDS - 1
+    assert free_console.get_replay(active, student)
+    with free_console._using_session(in_flight, student.id):
+        clock[0] += 2
+        free_console.expire_idle_sessions()
+        assert set(engine.sessions) == {active, in_flight}
+        assert set(engine.reference_states) == {active, in_flight}
+    with pytest.raises(HTTPException, match='仿真会话不存在'):
+        free_console.get_snapshot(idle, student)
 
 
 class Rig:

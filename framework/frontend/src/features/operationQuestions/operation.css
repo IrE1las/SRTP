@@ -18,8 +18,11 @@
 @media(max-width:650px){.op-heading{align-items:flex-start;gap:14px;flex-wrap:wrap}.op-page h1{font-size:23px}.op-panel{padding:20px 16px}.op-form-grid,.op-review-grid{gap:16px}.op-review-grid>aside{display:block}.op-review-grid>aside .op-panel{margin-right:0}.op-toolbar{align-items:stretch}.op-search{max-width:none;width:100%;min-width:0}.op-filters{justify-content:space-between}.op-flow .el-step__title{font-size:14px}.op-flow .el-step__head{display:none}.op-flow .el-step__arrow{margin:0 6px}.op-actions{align-items:stretch}.op-actions-group{width:100%}.op-version-select{width:150px!important}}
 @media(prefers-reduced-motion:reduce){.op-page *{scroll-behavior:auto!important}}
 
-/* The member learning-space palette and heading rhythm also apply to restored tools. */
-.op-page{color:var(--swjtu-ink,#19334d)}
-.op-page .op-heading{border-top:3px solid var(--swjtu-gold,#c6aa70);padding-top:18px}
-.op-page .op-heading h1{font-family:var(--el-font-family);font-size:27px;font-weight:600}
-.op-page .op-primary-link{background:var(--swjtu-blue,#0075b7);border-color:var(--swjtu-blue,#0075b7)}
+/* SWJTU Blue academic harmonization */
+.op-page{color:var(--swjtu-ink,#142b47)}
+.op-page .op-heading{padding-top:0;margin-bottom:18px}
+.op-page .op-heading h1{font-family:var(--swjtu-font-sans);font-size:var(--swjtu-text-h1);font-weight:600;margin:0}
+.op-page .op-panel{border-color:var(--swjtu-border);border-radius:var(--swjtu-radius-lg);box-shadow:var(--swjtu-shadow-xs)}
+.op-page .op-primary-link{background:var(--swjtu-cobalt);border-color:var(--swjtu-cobalt);transition:background var(--swjtu-dur-fast) var(--swjtu-ease-fast),box-shadow var(--swjtu-dur-fast) var(--swjtu-ease-fast)}
+.op-page .op-primary-link:hover{background:var(--swjtu-navy);box-shadow:0 4px 12px rgba(9,50,120,0.18)}
+.op-form-grid{grid-template-columns:minmax(0,1fr)}

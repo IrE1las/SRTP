@@ -94,7 +94,7 @@ test('result dock stays inside the campus content and exposes keyboard disclosur
   assert.ok(source.includes('prefers-reduced-motion'))
   assert.ok(!source.includes('requestFullscreen'))
   const result=await readFile(new URL('../src/features/operationQuestions/LearningResult.vue',import.meta.url),'utf8')
-  assert.ok(result.includes('ai分析日志')&&result.includes('ai评价讲解'))
+  assert.ok(result.includes('操作核对日志')&&result.includes('AI 评价讲解'))
   assert.ok(!result.includes('v-html'))
   assert.equal(outcomeText({status:'error',score:null}),'错误')
   assert.equal(explanationStatus('timeout'),'请求超时')

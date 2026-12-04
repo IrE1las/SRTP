@@ -30,6 +30,7 @@
         busy ? '回答中' : unread ? '新回答' : '可追问'
       }}</span>
     </button>
+    <Transition name="swjtu-fade">
     <section
       v-show="visible"
       id="chapter-ai-window"
@@ -48,7 +49,7 @@
       <header class="tutor-heading" @pointerdown="startDrag">
         <div>
           <h3 id="chapter-ai-title">AI解析与追问</h3>
-          <p>{{ busy ? '正在组织讲解…' : '围绕题目，继续问清楚' }}</p>
+          <p>{{ busy ? '正在生成解析…' : '本题解析与答疑' }}</p>
         </div>
         <div class="window-actions">
           <button
@@ -112,8 +113,7 @@
           <template v-if="state?.loaded && state.configured">
             <div v-if="!state.turns.length" class="tutor-start">
               <span class="start-mark" aria-hidden="true">?</span>
-              <h4>这道题，哪里还没弄明白？</h4>
-              <p>结合你的作答讲解正确答案、易错点和相关专业知识。</p>
+              <h4>本题解析</h4>
               <button
                 class="tutor-primary"
                 :disabled="busy || Boolean(state.pending)"
@@ -213,6 +213,7 @@
         </form>
       </footer>
     </section>
+    </Transition>
   </Teleport>
 </template>
 

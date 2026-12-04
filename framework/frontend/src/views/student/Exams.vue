@@ -1,6 +1,6 @@
 <template>
   <section class="op-page exam-page" v-loading="loading">
-    <header class="exam-masthead"><div><p class="exam-kicker">标准站 · 操作考试</p><h1>考试界面</h1><p>查看考试安排，准备就绪后全屏参加。</p></div><div class="exam-tools"><router-link to="/student/exams/history">历史考试 →</router-link><el-button @click="load">刷新考试</el-button></div></header>
+    <header class="exam-masthead"><div><p class="exam-kicker">STANDARD STATION · OPERATION EXAM</p><h1>正式考试</h1></div><div class="exam-tools"><router-link to="/student/exams/history">历史考试 →</router-link><el-button @click="load">刷新考试</el-button></div></header>
     <el-alert v-if="notice" :title="notice" type="error" :closable="false" role="alert" />
     <section aria-labelledby="exam-list-title"><div class="exam-section-head"><div><h2 id="exam-list-title">考试安排</h2><p>全部考试 · 北京时间</p></div><el-popover placement="bottom-end" trigger="click" :width="290"><template #reference><el-button text size="small">考试须知</el-button></template><p class="exam-rules-note">每场一次机会，允许全屏后开始作答。首次退出须在60秒内恢复，第二次退出立即交卷。刷新与断线不停计时。</p></el-popover></div>
       <div v-if="ready && !items.length" class="exam-empty"><h3>暂无考试安排</h3><p>教师发布后，考试会显示在这里。</p><router-link to="/student/exams/history">查看历史考试 →</router-link></div>

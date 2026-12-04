@@ -1,6 +1,6 @@
 <template>
   <section class="op-page exam-page" v-loading="loading"><router-link class="op-back" to="/student/exams">← 返回考试界面</router-link>
-    <header class="exam-masthead"><div><p class="exam-kicker">标准站 · 本人记录</p><h1>历史考试</h1><p>查看已交卷的考试与保存的操作记录。</p></div><el-button @click="load">刷新记录</el-button></header>
+    <header class="exam-masthead"><div><p class="exam-kicker">STANDARD STATION · EXAM HISTORY</p><h1>历史考试</h1></div><el-button @click="load">刷新记录</el-button></header>
     <el-alert v-if="notice" :title="notice" type="error" :closable="false" />
     <section class="exam-list-panel"><el-table :data="items" empty-text="暂无已完成考试"><el-table-column prop="name" label="考试名称" min-width="180" /><el-table-column label="开始时间（北京时间）" min-width="190"><template #default="{row}">{{ beijingTime(row.started_at) }}</template></el-table-column><el-table-column prop="finish_reason_text" label="交卷原因" min-width="160" /><el-table-column label="成绩" min-width="180"><template #default="{row}">{{ row.grade ? row.grade.score + ' / 100' : '待教师发布' }}</template></el-table-column><el-table-column label="操作" width="130"><template #default="{row}"><router-link class="exam-table-link" :to="{path:`/student/exams/attempts/${row.session_id}`,query:{back:page}}">查看本人记录</router-link></template></el-table-column></el-table>
     <ListPager :page="page" :total="total" @change="changePage" /></section>

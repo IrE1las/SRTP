@@ -1,7 +1,7 @@
 .knowledge-library {
-  --library-ink: #19334d;
-  --library-muted: #607388;
-  --library-blue: #0075b7;
+  --library-ink: var(--swjtu-ink);
+  --library-muted: var(--swjtu-muted);
+  --library-blue: var(--swjtu-cobalt);
   color: var(--library-ink);
   max-width: 1500px;
   margin: 0 auto;
@@ -59,9 +59,11 @@
 .knowledge-workspace {
   display: grid;
   grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
-  background: #fff;
-  border: 1px solid #dce5ec;
-  border-radius: 8px;
+  background: var(--swjtu-surface);
+  border: 1px solid var(--swjtu-border);
+  border-top: 3px solid var(--swjtu-cobalt);
+  border-radius: var(--swjtu-radius-lg);
+  box-shadow: var(--swjtu-shadow-xs);
   overflow: hidden;
   min-height: 620px;
 }

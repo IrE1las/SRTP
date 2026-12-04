@@ -272,3 +272,6 @@ ai_design/ai/vector_db/
 
 # Local knowledge-library source documents.
 /资料库/
+
+# Project-local retired files and pre-sync recovery copies.
+/trash/

@@ -43,6 +43,7 @@ const route = useRoute(), sid = String(route.params.attemptId), attempt = ref(nu
 const loading = ref(true), notice = ref(''), connected = ref(navigator.onLine), isFullscreen = ref(!!document.fullscreenElement), journalReady = ref(false)
 const syncing = ref(false), submitting = ref(false), restoring = ref(false), estimatedNow = ref(Date.now()), pending = ref(true)
 const refreshing = ref(false), questionOpen = ref(false)
+const readRequests = new AbortController()
 let journal, inFlight = null, timer, disposed = false, finished = false, serverAnchor = Date.now(), performanceAnchor = performance.now(), serverOffset = 0
 const remaining = computed(() => attempt.value ? secondsLeft(attempt.value.deadline, estimatedNow.value) : 0)
 const restoreRemaining = computed(() => attempt.value?.restore_deadline ? secondsLeft(attempt.value.restore_deadline, estimatedNow.value) : 60)
@@ -78,7 +79,9 @@ async function synchronize() {
       const data = await syncExam(sid, { fullscreen: !!document.fullscreenElement, events: [...journal.pending],
         after_sequence: attempt.value?.console?.revision ?? 0,
         state_version: attempt.value?.console?.state_version ?? attempt.value?.console?.snapshot?.version ?? null })
-      if(data.status==='submitted' && !finished) Object.assign(data,await getExamAttempt(sid))
+      if (disposed) return data
+      if (data.status === 'submitted' && !finished) Object.assign(data, await getExamAttempt(sid, readRequests.signal))
+      if (disposed) return data
       journal.acknowledge(data.acknowledged_events); pending.value = journal.pending.length > 0
       connected.value = navigator.onLine
       await accept(data)
@@ -147,6 +150,15 @@ async function download() { try { await downloadExam(sid) } catch (error) { noti
 async function leaveAttempt() {
   if (finished) return true
   if (submitting.value) return false
+  if (consoleRef.value?.hasUnconfirmed) {
+    try { await consoleRef.value.flush() }
+    catch {
+      notice.value = '请先同步未确认的操作，再离开当前答卷。'
+      return false
+    }
+  }
+  await inFlight?.catch(() => {})
+  if (finished) return true
   capture(false)
   try {
     // Leave in the persistent exit episode, even if the fullscreen element has not yet changed.
@@ -159,14 +171,16 @@ async function leaveAttempt() {
   return true
 }
 onBeforeRouteLeave(leaveAttempt)
-onBeforeRouteUpdate(leaveAttempt)
+onBeforeRouteUpdate(to => String(to.params.attemptId) === sid ? true : leaveAttempt())
 async function initialize() {
   if (loading.value && journal) return
   loading.value = true
   try {
     journal = new ExamJournal(localStorage, 'srtp-exam-control-' + sid, () => Date.now() + serverOffset)
     // Clock calibration precedes capture on re-entry; pending event times stay unchanged.
-    await accept(await getExamAttempt(sid))
+    const data = await getExamAttempt(sid, readRequests.signal)
+    if (disposed) return
+    await accept(data)
     journalReady.value = true
     if (!finished) { capture(!!document.fullscreenElement); await synchronize() }
   } catch (error) { notice.value = examError(error, error.message || '考试加载失败，请重试。') }
@@ -182,7 +196,7 @@ onMounted(() => {
     if (journalReady.value && !finished && !syncing.value && navigator.onLine) synchronize().catch(() => {})
   }, 1000)
 })
-onBeforeUnmount(() => { disposed = true; clearInterval(timer); document.removeEventListener('fullscreenchange', observeFullscreen); window.removeEventListener('offline', offline); window.removeEventListener('online', online); window.removeEventListener('beforeunload', beforeUnload); window.removeEventListener('pagehide', beforeUnload) })
+onBeforeUnmount(() => { disposed = true; readRequests.abort(); clearInterval(timer); document.removeEventListener('fullscreenchange', observeFullscreen); window.removeEventListener('offline', offline); window.removeEventListener('online', online); window.removeEventListener('beforeunload', beforeUnload); window.removeEventListener('pagehide', beforeUnload) })
 </script>
 <style scoped>
 .exam-shell{min-height:100dvh;background:#f1f5f9;color:#19334d;padding:20px 24px;font-family:'Microsoft YaHei',sans-serif}.exam-header{display:flex;gap:24px;align-items:center;background:#fff;border-top:4px solid #093278;padding:18px 22px}.exam-header>div:first-child{flex:1;min-width:0}.exam-header h1{font-size:23px;margin:0 0 8px;overflow-wrap:anywhere}.exam-header p{font-size:13px;line-height:1.9;color:#586f82;margin:0}.exam-countdown{display:grid;gap:2px;min-width:120px;text-align:center}.exam-countdown span{font-size:13px;color:#586f82}.exam-countdown strong{font-family:Consolas,monospace;font-size:32px;font-variant-numeric:tabular-nums;color:#093278}.exam-countdown .urgent{color:#b54732}.exam-prompt{background:white;border:1px solid #dfe7ef;padding:16px 22px;margin:14px 0}.exam-prompt h2{font-size:17px;margin:0 0 8px}.exam-prompt p{font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.exam-station{display:flex;min-height:660px}.exam-paused{position:sticky;top:0;z-index:20;border:1px solid #c48932;background:#fff6df;padding:20px;margin-bottom:14px}.exam-paused h2{font-size:18px;margin:0 0 8px}.exam-paused p{line-height:1.8}.exam-paused .el-button{margin:6px 12px 0 0}.exam-notice{background:#fff0e9;border:1px solid #dba17e;padding:14px;line-height:1.8}.exam-finished,.exam-loading{width:100%;max-width:var(--page-content-width,1600px);margin:30px auto;background:white;padding:30px;border:1px solid #dfe7ef;border-top:4px solid #17815b}.exam-finished h1{font-size:24px;line-height:1.6}.exam-finished h2{font-size:19px}.exam-finished p{line-height:1.8}.exam-finished .op-actions-group{margin:24px 0}.exam-loading a{margin-left:20px}button:focus-visible,a:focus-visible{outline:3px solid #0075b7;outline-offset:3px}@media(max-width:650px){.exam-shell{padding:10px}.exam-header{padding:14px;gap:14px;flex-wrap:wrap}.exam-header>div:first-child{flex-basis:100%}.exam-header h1{font-size:20px}.exam-countdown{text-align:left}.exam-header>.el-button{margin-left:auto}.exam-finished,.exam-loading{padding:20px 16px}.exam-finished h1{font-size:21px}.exam-station{min-height:640px}}

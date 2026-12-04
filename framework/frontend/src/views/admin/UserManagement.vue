@@ -1,11 +1,19 @@
 <template>
   <section v-loading="loading" class="user-management op-page">
     <div class="user-toolbar"><h1>用户管理</h1><el-button type="primary" @click="openCreate">新建账号</el-button></div>
-    <div class="user-filters"><label for="user-role-filter">角色</label><el-select id="user-role-filter" :model-value="selectedRole" aria-label="按账号角色筛选" @change="changeRole"><el-option label="全部角色" value="all" /><el-option label="教师" value="teacher" /><el-option label="学生" value="student" /><el-option label="管理员" value="admin" /></el-select><span role="status">共 {{ filteredUsers.length }} 个账号</span></div>
+    <div class="user-filters">
+      <nav class="swjtu-segmented" role="tablist" aria-label="按账号角色筛选">
+        <button type="button" role="tab" class="swjtu-segmented__item" :class="{ 'is-active': selectedRole === 'all' }" :aria-selected="selectedRole === 'all'" @click="changeRole('all')">全部角色 <span class="swjtu-segmented__count">{{ users.length }}</span></button>
+        <button type="button" role="tab" class="swjtu-segmented__item" :class="{ 'is-active': selectedRole === 'teacher' }" :aria-selected="selectedRole === 'teacher'" @click="changeRole('teacher')">教师 <span class="swjtu-segmented__count">{{ users.filter(u => u.role === 'teacher').length }}</span></button>
+        <button type="button" role="tab" class="swjtu-segmented__item" :class="{ 'is-active': selectedRole === 'student' }" :aria-selected="selectedRole === 'student'" @click="changeRole('student')">学生 <span class="swjtu-segmented__count">{{ users.filter(u => u.role === 'student').length }}</span></button>
+        <button type="button" role="tab" class="swjtu-segmented__item" :class="{ 'is-active': selectedRole === 'admin' }" :aria-selected="selectedRole === 'admin'" @click="changeRole('admin')">管理员 <span class="swjtu-segmented__count">{{ users.filter(u => u.role === 'admin').length }}</span></button>
+      </nav>
+      <span role="status">当前显示 {{ filteredUsers.length }} 个账号</span>
+    </div>
     <p v-if="notice" role="status">{{ notice }}</p>
     <el-table :data="pageView.items" border empty-text="当前角色下暂无账号">
       <el-table-column prop="username" label="用户名" min-width="120" />
-      <el-table-column v-for="field in fields" :key="field.key" :label="field.label" min-width="100"><template #default="{ row }">{{ row[field.key] || 'null' }}</template></el-table-column>
+      <el-table-column v-for="field in fields" :key="field.key" :label="field.label" min-width="100"><template #default="{ row }">{{ row[field.key] || '—' }}</template></el-table-column>
       <el-table-column label="角色" width="90"><template #default="{ row }">{{ roleLabels[row.role] }}</template></el-table-column>
       <el-table-column label="状态" width="80"><template #default="{ row }">{{ row.is_active ? '启用' : '停用' }}</template></el-table-column>
       <el-table-column label="联系方式修改" width="120"><template #default="{ row }">{{ row.role !== 'admin' && row.contact_locked ? '已锁定' : '正常' }}</template></el-table-column>
@@ -24,8 +32,8 @@
         <el-form-item v-if="!editingId" label="初始密码"><el-input v-model="form.password" type="password" show-password maxlength="1024" autocomplete="new-password" /></el-form-item>
         <el-form-item label="角色"><el-select v-model="form.role" :disabled="editingId === user.user?.id"><el-option label="学生" value="student" /><el-option label="教师" value="teacher" /><el-option v-if="originalRole === 'admin'" label="管理员" value="admin" /></el-select></el-form-item>
         <el-form-item :label="form.role === 'student' ? '姓名（学生必填）' : '姓名'"><el-input v-model.trim="form.real_name" maxlength="50" /></el-form-item>
-        <el-form-item :label="form.role === 'student' ? '学号（学生必填）' : '学号'"><el-input v-model.trim="form.student_id" maxlength="30" placeholder="null" /></el-form-item>
-        <el-form-item :label="form.role === 'student' ? '班级（学生必填）' : '班级'"><el-input v-model.trim="form.class_name" maxlength="50" placeholder="null" /></el-form-item>
+        <el-form-item :label="form.role === 'student' ? '学号（学生必填）' : '学号'"><el-input v-model.trim="form.student_id" maxlength="30" placeholder="选填" /></el-form-item>
+        <el-form-item :label="form.role === 'student' ? '班级（学生必填）' : '班级'"><el-input v-model.trim="form.class_name" maxlength="50" placeholder="选填" /></el-form-item>
         <div class="form-actions"><el-button :disabled="saving" @click="closeEditor()">取消</el-button><el-button type="primary" native-type="submit" :loading="saving">保存</el-button></div>
       </el-form>
     </el-dialog>
@@ -141,7 +149,7 @@ async function unlockContact(row) {
 onMounted(loadUsers)
 </script>
 <style scoped>
-.user-management{background:white;border:1px solid var(--swjtu-line);border-top:3px solid var(--swjtu-gold);padding:26px;border-radius:9px;color:var(--swjtu-ink)}.user-toolbar h1{font-size:27px;font-weight:600}.user-management .el-table{--el-table-header-bg-color:var(--swjtu-paper)}@media(max-width:600px){.user-management{padding:16px}}
+.user-management{background:var(--swjtu-surface);border:1px solid var(--swjtu-border);border-top:3px solid var(--swjtu-cobalt);padding:24px;border-radius:var(--swjtu-radius-lg);color:var(--swjtu-ink);box-shadow:var(--swjtu-shadow-xs)}.user-toolbar h1{font-size:var(--swjtu-text-h1);font-weight:600}.user-management .el-table{--el-table-header-bg-color:var(--swjtu-surface-soft)}@media(max-width:600px){.user-management{padding:16px}}
 
 .user-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.user-toolbar h1{margin:0}.form-actions{display:flex;justify-content:flex-end;gap:8px}.user-management [role=alert]{color:#a52727;overflow-wrap:anywhere}.user-management [role=status]{overflow-wrap:anywhere}
 .user-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}.user-filters .el-select{width:180px;max-width:100%}.user-filters>span{color:#586f82;font-size:14px}

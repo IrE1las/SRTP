@@ -45,13 +45,6 @@ class SectionOccupancyUpdateRequest(BaseModel):
     occupied: bool
 
 
-class DeviceSnapshot(BaseModel):
-    """Runtime state for a single device."""
-
-    code: str
-    state: dict[str, Any]
-
-
 class RouteSnapshot(BaseModel):
     """Runtime state for a single route."""
 

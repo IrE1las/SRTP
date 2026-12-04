@@ -1,4 +1,5 @@
 import request from '@/utils/request'
+import { downloadJson } from '@/utils/downloadJson.js'
 const root = '/operation-learning'
 export const beginLearning = (id, restartFrom = null) => request.post(`${root}/questions/${id}/begin`, { restart_from: restartFrom })
 export const getLearning = id => request.get(`${root}/attempts/${id}`)
@@ -13,10 +14,5 @@ export const learningConsoleApi = {
 }
 export async function downloadLearning(id) {
   const content = await request.get(`${root}/attempts/${id}/log.json`)
-  const url = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type: 'application/json;charset=utf-8' }))
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = `learning-${id}.json`
-  anchor.click()
-  URL.revokeObjectURL(url)
+  downloadJson(content, `learning-${id}.json`)
 }

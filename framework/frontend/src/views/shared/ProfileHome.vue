@@ -4,7 +4,7 @@
     <p v-if="notice" role="status">{{ notice }}</p>
     <dl>
       <template v-for="field in fields" :key="field.label">
-        <dt>{{ field.label }}</dt><dd>{{ field.value || 'null' }}</dd>
+        <dt>{{ field.label }}</dt><dd>{{ field.value || '—' }}</dd>
       </template>
     </dl>
     <el-form label-position="top" @submit.prevent="saveContact">
@@ -21,12 +21,14 @@
       </el-form>
     </el-dialog>
     <div class="password-row"><h2>修改密码</h2><el-button :disabled="!ready || savingPassword" @click="togglePassword">{{ passwordOpen ? '收起' : '修改密码' }}</el-button></div>
-    <el-form v-if="passwordOpen" label-position="top" @submit.prevent="savePassword">
-      <el-form-item label="当前密码"><el-input v-model="password.current_password" name="current-password" type="password" show-password autocomplete="current-password" maxlength="1024" /></el-form-item>
-      <el-form-item label="新密码"><el-input v-model="password.new_password" name="new-password" type="password" show-password autocomplete="new-password" maxlength="1024" /></el-form-item>
-      <el-form-item label="重复新密码"><el-input v-model="password.confirm_password" name="confirm-password" type="password" show-password autocomplete="new-password" maxlength="1024" /></el-form-item>
-      <el-button native-type="submit" type="primary" :loading="savingPassword" :disabled="savingContact">修改并重新登录</el-button>
-    </el-form>
+    <Transition name="swjtu-fade">
+      <el-form v-if="passwordOpen" label-position="top" @submit.prevent="savePassword">
+        <el-form-item label="当前密码"><el-input v-model="password.current_password" name="current-password" type="password" show-password autocomplete="current-password" maxlength="1024" /></el-form-item>
+        <el-form-item label="新密码"><el-input v-model="password.new_password" name="new-password" type="password" show-password autocomplete="new-password" maxlength="1024" /></el-form-item>
+        <el-form-item label="重复新密码"><el-input v-model="password.confirm_password" name="confirm-password" type="password" show-password autocomplete="new-password" maxlength="1024" /></el-form-item>
+        <el-button native-type="submit" type="primary" :loading="savingPassword" :disabled="savingContact">修改并重新登录</el-button>
+      </el-form>
+    </Transition>
   </section>
 </template>
 <script setup>

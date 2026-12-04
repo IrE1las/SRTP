@@ -44,7 +44,7 @@ test('contact Save opens a password dialog, confirmation alone persists the stag
     expose: ['contact', 'fields', 'saveContact', 'confirmContact', 'contactDialogOpen', 'contactPassword', 'contactError', 'closeContactDialog'],
   })
   assert.equal(state.fields.value.length, 3)
-  assert.ok(template.includes('<dd>{{ field.value || \'null\' }}</dd>'))
+  assert.ok(template.includes('<dd>{{ field.value || \'—\' }}</dd>'))
   assert.ok(!/v-model[^\n]*(student_id|class_name|real_name)/.test(template))
   await state.saveContact()
   assert.equal(state.contactDialogOpen.value, true)

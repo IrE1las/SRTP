@@ -6,6 +6,7 @@ import App from './App.vue'
 import router from './router'
 import { createPinia } from 'pinia'
 import { useUserStore } from './store/user'
+import './styles/swjtu-theme.css'
 import './style.css'
 import './readability.css'
 

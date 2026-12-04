@@ -1,6 +1,6 @@
 <template>
   <section class="op-page" v-loading="loading">
-    <OperationFlow :back-to="backTo" :step="0" :title="current ? '编辑题目' : '新建操作题'" subtitle="先明确任务和初始条件，再进入站场录制标准答案。"><span v-if="current" class="op-status" :class="current.status">{{ operationStatus(current.status) }} · v{{ current.number }}</span></OperationFlow>
+    <OperationFlow :back-to="backTo" :step="0" :title="current ? '编辑题目' : '新建操作题'"><span v-if="current" class="op-status" :class="current.status">{{ operationStatus(current.status) }} · v{{ current.number }}</span></OperationFlow>
     <el-alert v-if="notice" :title="notice" :type="noticeType" show-icon :closable="false" role="status" />
     <el-alert v-if="current?.status === 'published'" title="保存修改会建立新版本，需要重新录制答案；学生仍可看到当前已发布版本。" type="info" show-icon :closable="false" />
     <el-alert v-if="current?.disabled" title="这道题已停用，题设和记录仅供查看。可回到题库新建题目。" type="info" :closable="false" />
@@ -21,7 +21,6 @@
         </el-form>
         <div v-if="current" class="op-actions-group"><router-link :to="destination(current.id, 'review')">查看题目与发布状态</router-link></div>
       </div>
-      <aside class="op-aside"><h2>出题顺序</h2><p>1. 写明任务，设置班级和初始条件。</p><p>2. 在站场完成一遍标准操作，结束录制并保存答案。</p><p>3. 核对题面和操作日志，再发布给学生。</p><p>题目暂未写完时，可以先保存草稿，稍后继续。</p></aside>
     </div>
     <el-button v-if="loadFailed" @click="load">重新加载题目</el-button>
   </section>

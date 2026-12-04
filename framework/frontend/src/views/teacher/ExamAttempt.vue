@@ -6,27 +6,54 @@
     <p v-if="success" class="exam-grade-notice" role="status">{{ success }}</p>
     <div v-if="data" class="exam-grading-layout">
       <div class="exam-grade-evidence">
-        <section class="exam-form-section">
-          <div class="exam-section-head"><h2>答卷记录</h2><span class="exam-badge" :class="data.status">{{ examStates[data.status] }}</span></div>
-          <dl class="exam-facts"><div><dt>开始时间（北京时间）</dt><dd>{{ beijingTime(data.started_at) }}</dd></div><div><dt>个人截止</dt><dd>{{ beijingTime(data.deadline) }}</dd></div><div><dt>交卷原因</dt><dd>{{ data.finish_reason_text || '尚未交卷' }}</dd></div><div><dt>交卷时间</dt><dd>{{ beijingTime(data.submitted_at) }}</dd></div><div><dt>退出全屏</dt><dd>{{ data.exit_count }} 次</dd></div></dl>
-          <div class="exam-grade-tools"><el-button @click="download">下载考试日志</el-button></div>
-        </section>
-        <section class="exam-form-section"><h2>{{ data.question.title }} · v{{ data.question.number }}</h2><p class="op-preserve">{{ data.question.prompt }}</p></section>
-        <AssessmentPanel :key="data.session_id" :sid="data.session_id" :evaluation="data.automatic_evaluation" :grade="grade" :dirty="dirty" :review="data.assessment_review" @adopt="form.score = String($event)" @comment="form.comment = $event" />
-        <section class="exam-form-section"><h2>学生操作</h2><OperationLog :events="data.console?.events || []" /></section>
-        <section class="exam-form-section"><h2>本场考试的标准操作</h2><OperationLog :events="data.question.standard_log || []" /></section>
-        <section class="exam-form-section"><details><summary>全屏事件（{{ data.control_events.length }}）</summary>
-          <el-table :data="controlPage" empty-text="暂无退出或恢复记录"><el-table-column label="事件" width="130"><template #default="{row}">{{ row.kind === 'exit' ? '退出全屏' : '恢复全屏' }}</template></el-table-column><el-table-column label="发生时间（北京时间）" min-width="190"><template #default="{row}">{{ beijingTime(row.effective_at) }}</template></el-table-column><el-table-column label="处理" width="130"><template #default="{row}">{{ row.applied ? '已应用' : '状态未改变' }}</template></el-table-column></el-table>
-          <ListPager :page="page" :total="data.control_events.length" @change="page = $event" />
-        </details></section>
-        <section v-if="grade.publications?.length" class="exam-form-section"><h2>成绩发布记录</h2>
-          <el-table :data="publicationPage"><el-table-column prop="version" label="版本" width="70" /><el-table-column prop="score" label="成绩" width="80" /><el-table-column prop="comment" label="已发布评语" min-width="150" /><el-table-column prop="publisher_id" label="发布人ID" width="100" /><el-table-column label="发布时间（北京时间）" min-width="190"><template #default="{row}">{{ beijingTime(row.published_at) }}</template></el-table-column></el-table>
-          <ListPager :page="releasePage" :total="grade.publications.length" @change="releasePage = $event" />
-        </section>
-        <section v-if="grade.audit?.length" class="exam-form-section"><details><summary>成绩操作记录（{{ grade.audit.length }}）</summary>
-          <el-table :data="auditPage"><el-table-column prop="revision" label="修订" width="70" /><el-table-column label="操作" width="120"><template #default="{row}">{{ gradeActions[row.action] || row.action }}</template></el-table-column><el-table-column prop="actor_id" label="操作者ID" width="110" /><el-table-column prop="snapshot.score" label="成绩" width="80" /><el-table-column prop="snapshot.comment" label="评语" min-width="150" /><el-table-column label="时间（北京时间）" min-width="190"><template #default="{row}">{{ beijingTime(row.occurred_at) }}</template></el-table-column></el-table>
-          <ListPager :page="auditNumber" :total="grade.audit.length" @change="auditNumber = $event" />
-        </details></section>
+        <nav class="swjtu-tabs" role="tablist" aria-label="批阅证据分类">
+          <button type="button" role="tab" class="swjtu-tabs__item" :class="{ 'is-active': evidenceTab === 'compare' }" :aria-selected="evidenceTab === 'compare'" @click="evidenceTab = 'compare'">
+            操作核对 <span class="swjtu-tabs__badge">{{ data.console?.events?.length || 0 }}</span>
+          </button>
+          <button type="button" role="tab" class="swjtu-tabs__item" :class="{ 'is-active': evidenceTab === 'assessment' }" :aria-selected="evidenceTab === 'assessment'" @click="evidenceTab = 'assessment'">
+            过程评价
+          </button>
+          <button type="button" role="tab" class="swjtu-tabs__item" :class="{ 'is-active': evidenceTab === 'record' }" :aria-selected="evidenceTab === 'record'" @click="evidenceTab = 'record'">
+            答卷与全屏 <span class="swjtu-tabs__badge">{{ data.control_events.length }}</span>
+          </button>
+          <button type="button" role="tab" class="swjtu-tabs__item" :class="{ 'is-active': evidenceTab === 'audit' }" :aria-selected="evidenceTab === 'audit'" @click="evidenceTab = 'audit'">
+            成绩记录 <span class="swjtu-tabs__badge">{{ (grade.publications?.length || 0) + (grade.audit?.length || 0) }}</span>
+          </button>
+        </nav>
+
+        <Transition name="swjtu-tab" mode="out-in">
+          <div v-if="evidenceTab === 'compare'" key="compare">
+            <section class="exam-form-section"><h2>{{ data.question.title }} · v{{ data.question.number }}</h2><p class="op-preserve">{{ data.question.prompt }}</p></section>
+            <div class="exam-compare-grid">
+              <section class="exam-form-section"><h2>学生操作（{{ data.console?.events?.length || 0 }}）</h2><OperationLog :events="data.console?.events || []" /></section>
+              <section class="exam-form-section"><h2>标准操作（{{ data.question.standard_log?.length || 0 }}）</h2><OperationLog :events="data.question.standard_log || []" /></section>
+            </div>
+          </div>
+          <div v-else-if="evidenceTab === 'assessment'" key="assessment">
+            <AssessmentPanel :key="data.session_id" :sid="data.session_id" :evaluation="data.automatic_evaluation" :grade="grade" :dirty="dirty" :review="data.assessment_review" @adopt="form.score = String($event)" @comment="form.comment = $event" />
+          </div>
+          <div v-else-if="evidenceTab === 'record'" key="record">
+            <section class="exam-form-section">
+              <div class="exam-section-head"><h2>答卷记录</h2><span class="exam-badge" :class="data.status">{{ examStates[data.status] }}</span></div>
+              <dl class="exam-facts"><div><dt>开始时间（北京时间）</dt><dd>{{ beijingTime(data.started_at) }}</dd></div><div><dt>个人截止</dt><dd>{{ beijingTime(data.deadline) }}</dd></div><div><dt>交卷原因</dt><dd>{{ data.finish_reason_text || '尚未交卷' }}</dd></div><div><dt>交卷时间</dt><dd>{{ beijingTime(data.submitted_at) }}</dd></div><div><dt>退出全屏</dt><dd>{{ data.exit_count }} 次</dd></div></dl>
+              <div class="exam-grade-tools"><el-button @click="download">下载考试日志</el-button></div>
+            </section>
+            <section class="exam-form-section"><h2>全屏事件（{{ data.control_events.length }}）</h2>
+              <el-table :data="controlPage" empty-text="暂无退出或恢复记录"><el-table-column label="事件" width="130"><template #default="{row}">{{ row.kind === 'exit' ? '退出全屏' : '恢复全屏' }}</template></el-table-column><el-table-column label="发生时间（北京时间）" min-width="190"><template #default="{row}">{{ beijingTime(row.effective_at) }}</template></el-table-column><el-table-column label="处理" width="130"><template #default="{row}">{{ row.applied ? '已应用' : '状态未改变' }}</template></el-table-column></el-table>
+              <ListPager :page="page" :total="data.control_events.length" @change="page = $event" />
+            </section>
+          </div>
+          <div v-else key="audit">
+            <section class="exam-form-section"><h2>成绩发布记录</h2>
+              <el-table :data="publicationPage" empty-text="暂无成绩发布记录"><el-table-column prop="version" label="版本" width="70" /><el-table-column prop="score" label="成绩" width="80" /><el-table-column prop="comment" label="已发布评语" min-width="150" /><el-table-column prop="publisher_id" label="发布人ID" width="100" /><el-table-column label="发布时间（北京时间）" min-width="190"><template #default="{row}">{{ beijingTime(row.published_at) }}</template></el-table-column></el-table>
+              <ListPager :page="releasePage" :total="grade.publications?.length || 0" @change="releasePage = $event" />
+            </section>
+            <section class="exam-form-section"><h2>成绩操作审计（{{ grade.audit?.length || 0 }}）</h2>
+              <el-table :data="auditPage" empty-text="暂无成绩修订记录"><el-table-column prop="revision" label="修订" width="70" /><el-table-column label="操作" width="120"><template #default="{row}">{{ gradeActions[row.action] || row.action }}</template></el-table-column><el-table-column prop="actor_id" label="操作者ID" width="110" /><el-table-column prop="snapshot.score" label="成绩" width="80" /><el-table-column prop="snapshot.comment" label="评语" min-width="150" /><el-table-column label="时间（北京时间）" min-width="190"><template #default="{row}">{{ beijingTime(row.occurred_at) }}</template></el-table-column></el-table>
+              <ListPager :page="auditNumber" :total="grade.audit?.length || 0" @change="auditNumber = $event" />
+            </section>
+          </div>
+        </Transition>
       </div>
       <aside class="exam-grade-panel" aria-labelledby="grade-title">
         <div class="exam-section-head"><h2 id="grade-title">人工成绩</h2><span class="exam-grade-status">{{ gradeStates[grade.status] }}</span></div>
@@ -58,7 +85,7 @@ import { getExamAttempt, downloadExam, saveExamGrade, publishExamGrade } from '@
 import { beijingTime, examError, examStates } from '@/domain/exams'
 import { gradeStates, gradeActions, gradeError, gradePayload } from '@/domain/examGrades'
 
-const route = useRoute(), data = ref(null), loading = ref(false), working = ref(false), notice = ref(''), success = ref('')
+const route = useRoute(), data = ref(null), loading = ref(false), working = ref(false), notice = ref(''), success = ref(''), evidenceTab = ref('compare')
 const page = ref(1), releasePage = ref(1), auditNumber = ref(1), form = reactive({ score: '', comment: '' }), saved = ref(JSON.stringify(form))
 const grade = computed(() => data.value?.grade || { revision: 0, status: 'ungraded' })
 const dirty = computed(() => JSON.stringify(form) !== saved.value)

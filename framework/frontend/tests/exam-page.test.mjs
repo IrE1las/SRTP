@@ -6,6 +6,29 @@ import { parse } from '@vue/compiler-sfc'
 import { ExamJournal, beijingTime, secondsLeft, clockText, completedMessage, examError } from '../src/domain/exams.js'
 
 const sample = values => ({session_id:'sid', exam_id:1, name:'考试', status:'active', revision:0, server_now:'2030-01-02T04:00:00Z', deadline:'2030-01-02T04:05:00Z', exit_count:0, fullscreen_state:'inside', question:{title:'调车',prompt:'D3到D7'}, console:{session_id:'sid',revision:2,status:'active',events:[]}, ...values})
+
+test('changing only the return URL keeps the active attempt and fullscreen state', async () => {
+  const { calls, guards, document } = await harness()
+  const syncs = calls.filter(call => call.name === 'sync').length
+  assert.equal(await guards.update({ params: { attemptId: 'sid' }, query: { back: 2 } }), true)
+  assert.ok(document.fullscreenElement)
+  assert.equal(calls.filter(call => call.name === 'sync').length, syncs)
+})
+
+test('switching attempts waits for the old click and records the exit against the old attempt', async () => {
+  const { state, calls, guards, document } = await harness()
+  const target = { params: { attemptId: 'new' } }
+  state.consoleRef.value = { hasUnconfirmed: true, flush: async () => { throw new Error('unconfirmed') } }
+  assert.equal(await guards.update(target), false)
+  assert.ok(document.fullscreenElement)
+  let resolved = false
+  state.consoleRef.value.flush = async () => { resolved = true }
+  assert.equal(await guards.update(target), true)
+  assert.ok(resolved)
+  const [id, body] = calls.filter(call => call.name === 'sync').at(-1).args
+  assert.equal(id, 'sid')
+  assert.equal(body.fullscreen, false)
+})
 async function harness(options = {}) {
   const source = await readFile(new URL('../src/views/student/ExamAttempt.vue', import.meta.url), 'utf8')
   const descriptor = parse(source).descriptor, calls = [], storage = new Map(), guards = {}

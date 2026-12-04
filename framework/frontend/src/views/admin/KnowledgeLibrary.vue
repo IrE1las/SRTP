@@ -3,9 +3,6 @@
     <header class="knowledge-heading">
       <div>
         <h1>资料库</h1>
-        <p>
-          管理 AI 解析与追问使用的教学资料，引用可追溯到课件页码或原文段落。
-        </p>
       </div>
       <div class="knowledge-heading-actions">
         <router-link :to="{ name: 'AdminQuestionBank' }" class="el-button">
@@ -17,6 +14,11 @@
       </div>
     </header>
     <div class="knowledge-toolbar">
+      <nav class="swjtu-segmented" role="tablist" aria-label="筛选资料状态">
+        <button type="button" role="tab" class="swjtu-segmented__item" :class="{ 'is-active': filter === 'all' }" :aria-selected="filter === 'all'" @click="filter = 'all'">全部资料 <span class="swjtu-segmented__count">{{ documents.length }}</span></button>
+        <button type="button" role="tab" class="swjtu-segmented__item" :class="{ 'is-active': filter === 'enabled' }" :aria-selected="filter === 'enabled'" @click="filter = 'enabled'">AI 可用 <span class="swjtu-segmented__count">{{ documents.filter((d) => d.enabled && d.status === 'ready').length }}</span></button>
+        <button type="button" role="tab" class="swjtu-segmented__item" :class="{ 'is-active': filter === 'disabled' }" :aria-selected="filter === 'disabled'" @click="filter = 'disabled'">已停用 / 待补充</button>
+      </nav>
       <el-input
         v-model="query"
         clearable
@@ -24,19 +26,6 @@
         aria-label="搜索资料"
         placeholder="搜索资料名称、文件名或说明"
       />
-      <el-select v-model="filter" aria-label="筛选资料状态">
-        <el-option label="全部资料" value="all" /><el-option
-          label="AI 可用"
-          value="enabled"
-        /><el-option label="已停用 / 待补充" value="disabled" />
-      </el-select>
-      <span
-        >{{ documents.length }} 份资料 ·
-        {{
-          documents.filter((d) => d.enabled && d.status === 'ready').length
-        }}
-        份供 AI 使用</span
-      >
       <el-button :icon="Refresh" :disabled="loading || saving" @click="refresh"
         >刷新</el-button
       >
@@ -50,8 +39,7 @@
       class="knowledge-empty"
     >
       <el-icon :size="36"><FolderOpened /></el-icon>
-      <h2>添加第一份教学资料</h2>
-      <p>课件、教材摘录和教师整理的文字说明都可以作为 AI 解释的依据。</p>
+      <h2>暂无教学资料</h2>
       <el-button type="primary" @click="uploadOpen = true">上传资料</el-button>
     </div>
     <div v-else class="knowledge-workspace" v-loading="initialLoading">
@@ -97,7 +85,14 @@
       >
         <template v-if="selected">
           <div class="knowledge-detail-top">
-            <h2>资料信息</h2>
+            <div>
+              <h2>{{ selected.title }}</h2>
+              <p class="knowledge-filename">
+                {{ selected.filename }} ·
+                {{ selected.text_chars.toLocaleString() }} 字 · 更新于
+                {{ date(selected.updated_at) }}
+              </p>
+            </div>
             <div>
               <el-button
                 :icon="Download"
@@ -114,100 +109,111 @@
               >
             </div>
           </div>
-          <p class="knowledge-filename">
-            {{ selected.filename }} ·
-            {{ selected.text_chars.toLocaleString() }} 字 · 更新于
-            {{ date(selected.updated_at) }}
-          </p>
-          <el-form label-position="top" @submit.prevent="saveSelected">
-            <el-form-item label="资料名称"
-              ><el-input
-                v-model="form.title"
-                maxlength="160"
-                show-word-limit
-                :disabled="saving || loading"
-            /></el-form-item>
-            <el-form-item label="资料说明"
-              ><el-input
-                v-model="form.description"
-                type="textarea"
-                :rows="2"
-                maxlength="2000"
-                :disabled="saving || loading"
-                placeholder="例如：杨扬《车站信号自动控制》课件，用于解释进路、信号及联锁电路。"
-            /></el-form-item>
-            <div class="knowledge-publish">
-              <div>
-                <el-switch
-                  v-model="form.enabled"
-                  aria-label="允许 AI 使用这份资料"
-                  :disabled="saving || loading || selected.status !== 'ready'"
-                /><span>允许 AI 使用这份资料</span><small>保存后生效</small>
-              </div>
-              <el-button
-                type="primary"
-                native-type="submit"
-                :loading="saving"
-                :disabled="!dirty || loading || !form.title.trim()"
-                >保存修改</el-button
-              >
-            </div>
-          </el-form>
-          <div class="knowledge-preview-heading">
-            <h2>已提取内容</h2>
-            <span
-              >{{ selected.page_count }} {{ selected.unit }} ·
-              {{ selected.sparse_pages }} {{ selected.unit }}文字较少</span
-            >
-          </div>
-          <div class="knowledge-warnings" role="note">
-            <p v-for="warning in selected.warnings" :key="warning">
-              {{ warning }}
-            </p>
-          </div>
-          <nav
-            v-if="selected.page_count"
-            class="knowledge-page-control"
-            aria-label="预览页码"
-          >
-            <el-button :disabled="page <= 1" @click="page--"
-              >上一{{ selected.unit }}</el-button
-            >
-            <label
-              >第
-              <el-input-number
-                v-model="page"
-                :min="1"
-                :max="selected.page_count"
-                :precision="0"
-                controls-position="right"
-                aria-label="预览页码"
-              />
-              / {{ selected.page_count }} {{ selected.unit }}</label
-            >
-            <el-button :disabled="page >= selected.page_count" @click="page++"
-              >下一{{ selected.unit }}</el-button
-            >
+
+          <nav class="swjtu-tabs" role="tablist" aria-label="资料详情视图">
+            <button type="button" role="tab" class="swjtu-tabs__item" :class="{ 'is-active': detailView === 'preview' }" :aria-selected="detailView === 'preview'" @click="detailView = 'preview'">
+              已提取内容 <span class="swjtu-tabs__badge">{{ selected.page_count }} {{ selected.unit }}</span>
+            </button>
+            <button type="button" role="tab" class="swjtu-tabs__item" :class="{ 'is-active': detailView === 'meta' }" :aria-selected="detailView === 'meta'" @click="detailView = 'meta'">
+              资料信息与设置
+            </button>
           </nav>
-          <div
-            class="knowledge-page-text"
-            tabindex="0"
-            aria-label="提取文字预览"
-          >
-            <p class="knowledge-page-label">
-              {{ selected.title }}，{{
-                currentPage?.location || '无可检索文字'
-              }}
-            </p>
-            <pre v-if="currentPage?.text">{{ currentPage.text }}</pre>
-            <p v-else class="knowledge-no-match">
-              这一{{ selected.unit }}没有提取到文字。原图保留在下载文件中，AI
-              不会猜测图中内容。
-            </p>
-          </div>
+
+          <Transition name="swjtu-tab" mode="out-in">
+            <div v-if="detailView === 'meta'" key="meta">
+              <el-form label-position="top" @submit.prevent="saveSelected">
+                <el-form-item label="资料名称"
+                  ><el-input
+                    v-model="form.title"
+                    maxlength="160"
+                    show-word-limit
+                    :disabled="saving || loading"
+                /></el-form-item>
+                <el-form-item label="资料说明"
+                  ><el-input
+                    v-model="form.description"
+                    type="textarea"
+                    :rows="3"
+                    maxlength="2000"
+                    :disabled="saving || loading"
+                    placeholder="填写课程教材或资料用途说明"
+                /></el-form-item>
+                <div class="knowledge-publish">
+                  <div>
+                    <el-switch
+                      v-model="form.enabled"
+                      aria-label="允许 AI 使用这份资料"
+                      :disabled="saving || loading || selected.status !== 'ready'"
+                    /><span>允许 AI 使用这份资料</span><small>保存后生效</small>
+                  </div>
+                  <el-button
+                    type="primary"
+                    native-type="submit"
+                    :loading="saving"
+                    :disabled="!dirty || loading || !form.title.trim()"
+                    >保存修改</el-button
+                  >
+                </div>
+              </el-form>
+            </div>
+
+            <div v-else key="preview">
+              <div class="knowledge-preview-heading">
+                <h2>已提取内容</h2>
+                <span
+                  >{{ selected.page_count }} {{ selected.unit }} ·
+                  {{ selected.sparse_pages }} {{ selected.unit }}文字较少</span
+                >
+              </div>
+              <div v-if="selected.warnings?.length" class="knowledge-warnings" role="note">
+                <p v-for="warning in selected.warnings" :key="warning">
+                  {{ warning }}
+                </p>
+              </div>
+              <nav
+                v-if="selected.page_count"
+                class="knowledge-page-control"
+                aria-label="预览页码"
+              >
+                <el-button :disabled="page <= 1" @click="page--"
+                  >上一{{ selected.unit }}</el-button
+                >
+                <label
+                  >第
+                  <el-input-number
+                    v-model="page"
+                    :min="1"
+                    :max="selected.page_count"
+                    :precision="0"
+                    controls-position="right"
+                    aria-label="预览页码"
+                  />
+                  / {{ selected.page_count }} {{ selected.unit }}</label
+                >
+                <el-button :disabled="page >= selected.page_count" @click="page++"
+                  >下一{{ selected.unit }}</el-button
+                >
+              </nav>
+              <div
+                class="knowledge-page-text"
+                tabindex="0"
+                aria-label="提取文字预览"
+              >
+                <p class="knowledge-page-label">
+                  {{ selected.title }}，{{
+                    currentPage?.location || '无可检索文字'
+                  }}
+                </p>
+                <pre v-if="currentPage?.text">{{ currentPage.text }}</pre>
+                <p v-else class="knowledge-no-match">
+                  这一{{ selected.unit }}没有提取到文字。原图保留在下载文件中，AI
+                  不会猜测图中内容。
+                </p>
+              </div>
+            </div>
+          </Transition>
           <p class="knowledge-footnote">
-            AI
-            优先结合本题解析与相关资料回答。停用或删除只影响后续检索，已有对话中的引用仍保留。
+            AI 优先结合本题解析与相关资料回答。停用或删除只影响后续检索，已有对话中的引用仍保留。
           </p>
         </template>
       </section>
@@ -321,7 +327,8 @@ const {
 const initialLoading = ref(true),
   initialError = ref(false),
   uploadOpen = ref(false),
-  uploading = ref(false)
+  uploading = ref(false),
+  detailView = ref('preview')
 const uploadFile = ref(null),
   fileInput = ref(null)
 const uploadForm = reactive({

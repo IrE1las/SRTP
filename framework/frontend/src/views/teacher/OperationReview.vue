@@ -1,6 +1,6 @@
 <template>
   <section class="op-page" v-loading="loading">
-    <OperationFlow :back-to="backTo" :step="2" title="检查与发布" subtitle="核对学生会看到的题面、初始条件和标准操作，再发布。"><div v-if="current" class="op-version-control"><label for="operation-version">查看版本</label><el-select id="operation-version" :model-value="displayed?.number" class="op-version-select" aria-label="题目版本" @change="selectVersion"><el-option v-for="version in current.versions" :key="version.id" :value="version.number" :label="`v${version.number} · ${operationStatus(version.status)}`" /></el-select></div></OperationFlow>
+    <OperationFlow :back-to="backTo" :step="2" title="检查与发布"><div v-if="current" class="op-version-control"><label for="operation-version">查看版本</label><el-select id="operation-version" :model-value="displayed?.number" class="op-version-select" aria-label="题目版本" @change="selectVersion"><el-option v-for="version in current.versions" :key="version.id" :value="version.number" :label="`v${version.number} · ${operationStatus(version.status)}`" /></el-select></div></OperationFlow>
     <el-alert v-if="notice" :title="notice" :type="noticeType" :closable="false" show-icon role="status" />
     <el-alert v-if="historical" title="正在查看历史版本。历史题面和标准答案只读；新操作从最新版本的初始条件开始。" type="info" :closable="false" show-icon />
     <el-button v-if="loadFailed" @click="load">重新加载题目</el-button>

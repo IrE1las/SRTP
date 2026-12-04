@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 import json
 from uuid import uuid4
 import pytest
-from sqlalchemy import select
+from sqlalchemy import event as sqlalchemy_event, select
 from sqlalchemy.orm import sessionmaker
 from app.models import User
 from app.models.exam import Exam, ExamParticipant, ExamAttempt, ExamControlEvent
@@ -14,6 +14,22 @@ from tests.helpers import auth_headers
 from tests.test_s3_operations import BASE, draft, record_standard
 
 ROOT = '/api/exams'
+
+
+def test_empty_sweeper_does_not_take_a_sqlite_write_lock(db_session):
+    statements = []
+
+    def record(_conn, _cursor, statement, *_args):
+        statements.append(statement)
+
+    with db_session.bind.connect() as connection:
+        sqlalchemy_event.listen(connection, 'before_cursor_execute', record)
+        with sessionmaker(bind=connection)() as session:
+            for _ in range(60):
+                service.settle_all(session)
+
+    assert len(statements) == 60
+    assert all(statement.lstrip().upper().startswith('SELECT') for statement in statements)
 
 
 @pytest.fixture()

@@ -195,10 +195,27 @@ def settle(db, attempt, at):
 
 
 def settle_all(db):
-    with atomic(db):
-        at = now()
-        for attempt in db.scalars(select(ExamAttempt).where(ExamAttempt.submitted_at.is_(None))):
-            settle(db, attempt, at)
+    at = now()
+    active = select(ExamAttempt.session_id).where(ExamAttempt.submitted_at.is_(None))
+    deadlines = active.where(ExamAttempt.deadline <= at)
+    exits = active.where(ExamAttempt.fullscreen_state == 'outside',
+                         ExamAttempt.exited_at <= at - timedelta(seconds=60))
+    candidates = deadlines.union(exits).subquery()
+    last_id = ''
+    while True:
+        ids = list(db.scalars(select(candidates.c.session_id)
+                              .where(candidates.c.session_id > last_id)
+                              .order_by(candidates.c.session_id).limit(50)))
+        if not ids:
+            return
+        last_id = ids[-1]
+        # A request may have already submitted the attempt or restored fullscreen.
+        # Re-read under the same lock/transaction used by those requests.
+        with ops.LOCK, atomic(db):
+            attempts = db.scalars(select(ExamAttempt).where(ExamAttempt.session_id.in_(ids))
+                                  .execution_options(populate_existing=True))
+            for attempt in attempts:
+                settle(db, attempt, at)
 
 
 def summary(db, attempt, user=None, *, exam_name=None):

@@ -4,7 +4,7 @@
     <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" role="alert" />
     <div v-loading="loading" class="op-catalogue-list">
       <article v-for="question in rows" :key="question.id" class="op-panel"><div class="op-panel-header"><span class="op-muted">标准站 · v{{ question.number }}</span></div><h2>{{ question.title }}</h2><p class="op-preserve">{{ question.prompt }}</p><dl class="op-facts op-catalogue-conditions"><div><dt>区间许可</dt><dd>{{ question.initial.interval_available ? '具备' : '不具备' }}</dd></div><div><dt>预置占用区段</dt><dd>{{ question.initial.occupied_sections.join('、') || '全部空闲' }}</dd></div></dl><el-button type="primary" :loading="starting === question.id" :disabled="!!starting" @click="start(question)">开始 / 继续答题</el-button></article>
-      <div v-if="!loading && !error && !rows.length" class="op-panel op-empty"><h2>本班暂无操作题</h2><p>null</p></div>
+      <div v-if="!loading && !error && !rows.length" class="op-panel op-empty"><h2>本班暂无操作题</h2></div>
     </div>
     <ListPager :page="page" :total="total" @change="changePage" />
   </section>

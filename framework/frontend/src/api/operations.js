@@ -1,4 +1,5 @@
 import request from '@/utils/request'
+import { downloadJson } from '@/utils/downloadJson.js'
 const root = '/operations'
 export const getOperationClasses = () => request.get(root + '/classes')
 export const deleteOperation = (id, force = false) => request.delete(`${root}/questions/${id}`, { params: { force } })
@@ -18,10 +19,5 @@ export const stopOperationSession = id => request.post(`${root}/sessions/${id}/s
 export const saveOperationStandard = id => request.post(`${root}/sessions/${id}/save-standard`)
 export async function downloadOperationLog(id) {
   const content = await request.get(`${root}/sessions/${id}/log.json`)
-  const url = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type: 'application/json;charset=utf-8' }))
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = `operation-${id}.json`
-  anchor.click()
-  URL.revokeObjectURL(url)
+  downloadJson(content, `operation-${id}.json`)
 }

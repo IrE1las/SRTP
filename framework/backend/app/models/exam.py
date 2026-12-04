@@ -1,6 +1,6 @@
 """Frozen exam eligibility and durable attempts; manual grades live in separate S6 tables."""
 from datetime import datetime
-from sqlalchemy import DateTime, ForeignKey, JSON, String, UniqueConstraint
+from sqlalchemy import DateTime, ForeignKey, Index, JSON, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
 
@@ -44,6 +44,10 @@ class ExamAttempt(Base):
     exited_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_control_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     revision: Mapped[int] = mapped_column(default=0)
+
+
+pending_exit_index = Index('ix_exam_attempts_pending_exit', ExamAttempt.fullscreen_state, ExamAttempt.exited_at,
+                           sqlite_where=ExamAttempt.submitted_at.is_(None))
 
 
 class ExamControlEvent(Base):

@@ -1,13 +1,29 @@
 """Optional explanation; persistent result is committed before any provider call."""
 from datetime import timedelta
 import json
-from pathlib import Path
 from uuid import uuid4
 from openai import OpenAI, APITimeoutError, APIConnectionError
 from sqlalchemy import update
 from app.core.config import settings
 from app.models.operation_learning import OperationAttempt
 from app.services import operation_learning as learning, operations as ops
+from app.services.simulation_console.reference_station import reference_station_package as legacy_station
+
+
+def station_evidence(version):
+    if version == ops.station_version():
+        return {
+            'station': '当前标准站',
+            'scope': '以该答卷快照中记录的标准操作、实际拒绝原因和比对结果为依据。'
+                     '组合道岔对应的各独立DG以各自记录为准，不能用其他教学站的区段或进路表补全。',
+        }
+    if version == ops.digest(legacy_station()):
+        return {
+            'station': '早期标准站',
+            'scope': '按该版本的原日志解释设备和区段名称。组合区段保持快照中的命名，'
+                     '不按现行独立DG配置重新推断旧作答。',
+        }
+    return {'station': '未确认的历史版本', 'scope': '仅解释冻结日志明确显示的事实，站场条件或专业原因不足时说明无法确认。'}
 
 
 def context(db, item):
@@ -15,11 +31,10 @@ def context(db, item):
     def log(rows):
         return [{key: row.get(key) for key in ('sequence', 'action', 'button_id', 'target_id', 'parameters', 'result')}
                 for row in rows]
-    evidence = Path(__file__).parent / 'simulation_console/RULE_TRACEABILITY.md'
     question = item.question_snapshot
     return {'question': {key: question[key] for key in ('title', 'prompt', 'initial', 'number', 'station_version')},
             'standard_log': log(question['standard_log']), 'student_log': log(ops.events(db, item.session_id)),
-            'result': item.outcome, 'local_evidence': evidence.read_text('utf-8'),
+            'result': item.outcome, 'local_evidence': station_evidence(question['station_version']),
             'evidence_boundary': '只解释以上实际点击、拒绝原因和差异。联锁表教学站与标准站不可混用；'
                                  '没有本地证据的专业原因须标为无法确认，不能推断原软件完全一致。'}
 

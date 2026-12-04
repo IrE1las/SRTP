@@ -1,18 +1,18 @@
 <template>
   <section class="learning-result" aria-label="操作学习结果">
     <div class="result-columns">
-      <section><h2>ai分析日志</h2>
+      <section><h2>操作核对日志</h2>
         <p class="result-outcome" :class="attempt.outcome?.status">{{ outcomeText(attempt.outcome) }}</p>
-        <p v-if="attempt.outcome?.status === 'error'">分数：null</p>
+        <p v-if="attempt.outcome?.status === 'error'">成绩状态：未评分</p>
         <p v-if="attempt.outcome?.first_difference">首个差异：第 {{ attempt.outcome.first_difference.sequence }} 次点击</p>
         <dl v-if="attempt.outcome?.first_difference" class="difference"><dt>标准操作</dt><dd>{{ describe(attempt.outcome.first_difference.expected) }}</dd><dt>实际操作</dt><dd>{{ describe(attempt.outcome.first_difference.actual) }}</dd></dl>
         <div class="result-logs"><details open><summary>学生日志（{{ attempt.console?.events.length || 0 }}）</summary><OperationLog :events="attempt.console?.events || []" /></details>
         <details><summary>标准日志（{{ attempt.question.standard_log?.length || 0 }}）</summary><OperationLog :events="attempt.question.standard_log || []" /></details></div>
       </section>
-      <section><h2>ai评价讲解</h2><p class="ai-state" role="status">{{ explanationStatus(attempt.ai_status) }}</p>
-        <p class="op-preserve">{{ attempt.ai_text ?? 'null' }}</p>
+      <section><h2>AI 评价讲解</h2><p class="ai-state" role="status">{{ explanationStatus(attempt.ai_status) }}</p>
+        <p class="op-preserve">{{ attempt.ai_text || '暂无讲解内容' }}</p>
         <el-button :loading="explaining" @click="$emit('explain')">{{ attempt.ai_text ? '重新生成讲解' : '生成 / 重试讲解' }}</el-button>
-        <section v-if="attempt.review?.comment || attempt.review?.confirmed" class="teacher-comment"><h3>教师评语</h3><p>{{ attempt.review.confirmed ? '已确认查看' : '待确认' }}</p><p class="op-preserve">{{ attempt.review.comment ?? 'null' }}</p></section>
+        <section v-if="attempt.review?.comment || attempt.review?.confirmed" class="teacher-comment"><h3>教师评语</h3><p>{{ attempt.review.confirmed ? '已确认查看' : '待确认' }}</p><p class="op-preserve">{{ attempt.review.comment || '暂无评语' }}</p></section>
       </section>
     </div>
   </section>

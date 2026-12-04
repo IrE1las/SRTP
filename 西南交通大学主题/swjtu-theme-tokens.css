@@ -1,0 +1,196 @@
+/* ==========================================================================
+   西南交通大学主题 · 标准设计 Token 与基础工具类（蓝色交大风格）
+   来源参考：www.swjtu.edu.cn & sist.swjtu.edu.cn（2026-12-04 采集整理）
+   ========================================================================== */
+
+:root {
+  /* 1. 官方 VI 与核心交大蓝阶 */
+  --swjtu-vi-blue: #0079ba;         /* 官方 VI 交大蓝 PANTONE 7461 C */
+  --swjtu-vi-red: #c62c30;          /* 官方 VI 交大红 PANTONE 711 C */
+  --swjtu-navy-deep: #072863;       /* 极深海蓝 */
+  --swjtu-navy: #093278;            /* 校网主站顶栏深蓝 */
+  --swjtu-cobalt: #0a51ae;          /* 信息学院核心主蓝 */
+  --swjtu-royal: #1956bc;           /* 信息学院交互高亮蓝 */
+  --swjtu-blue: #0075b7;            /* 交大标准交互蓝 */
+  --swjtu-blue-hover: #005e94;      /* 主按钮悬停深蓝 */
+  --swjtu-sky: #0091d3;             /* 校网亮蓝点缀 */
+  --swjtu-ice: #94bcff;             /* 信息学院浅蓝选中辅助 */
+  --swjtu-tint-strong: #dcebfb;     /* 柔和胶囊悬停/标签底 */
+  --swjtu-tint: #edf5fc;            /* 导航激活与选中浅蓝底 */
+  --swjtu-tint-subtle: #f5f9fd;     /* 极淡蓝白列表底 */
+
+  /* 2. 礼仪点缀金（克制使用） */
+  --swjtu-gold: #c2a66b;
+  --swjtu-gold-light: #e6d9ac;
+  --swjtu-gold-bright: #ffd71c;
+
+  /* 3. 中性纸面与文本层级 */
+  --swjtu-bg: #f5f7fb;
+  --swjtu-surface: #ffffff;
+  --swjtu-surface-soft: #f8fafd;
+  --swjtu-border: #dde6f0;
+  --swjtu-border-light: #eaf0f6;
+  --swjtu-border-strong: #b6cce2;
+  --swjtu-ink: #142b47;
+  --swjtu-text: #344d67;
+  --swjtu-muted: #62788f;
+
+  /* 4. 教学语义状态色 */
+  --swjtu-success: #1b7a56;
+  --swjtu-success-bg: #edf7f2;
+  --swjtu-warning: #b46a1a;
+  --swjtu-warning-bg: #fdf5e8;
+  --swjtu-danger: #c62c30;
+  --swjtu-danger-bg: #fdf1f1;
+
+  /* 5. 标志性渐变（提炼自校网与信息学院官网） */
+  --swjtu-grad-header: linear-gradient(95deg, #072863 0%, #093278 38%, #0a51ae 78%, #0075b7 100%);
+  --swjtu-grad-header-trim: linear-gradient(90deg, #c2a66b 0%, rgba(194, 166, 107, 0.35) 38%, rgba(255, 255, 255, 0.12) 100%);
+  --swjtu-grad-pill-title: linear-gradient(240deg, rgba(10, 81, 174, 0) 0%, rgba(10, 81, 174, 0.72) 48%, #0a51ae 100%);
+  --swjtu-grad-underline: linear-gradient(90deg, #093278 0%, #0075b7 60%, rgba(0, 117, 183, 0) 100%);
+  --swjtu-grad-card-top: linear-gradient(90deg, #093278 0%, #0a51ae 55%, #0075b7 100%);
+
+  /* 6. 字体与字阶 */
+  --swjtu-font-sans: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --swjtu-font-serif: "Source Han Serif SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+  --swjtu-font-mono: "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+
+  --swjtu-text-h1: 24px;
+  --swjtu-text-h2: 18px;
+  --swjtu-text-h3: 16px;
+  --swjtu-text-body: 15px;
+  --swjtu-text-ui: 14px;
+  --swjtu-text-meta: 13px;
+  --swjtu-text-kicker: 12px;
+  --swjtu-text-stat: 32px;
+
+  /* 7. 圆角与克制阴影 */
+  --swjtu-radius-sm: 6px;
+  --swjtu-radius-md: 8px;
+  --swjtu-radius-lg: 10px;
+  --swjtu-radius-pill: 999px;
+
+  --swjtu-shadow-xs: 0 1px 2px rgba(9, 50, 120, 0.04);
+  --swjtu-shadow-sm: 0 2px 8px rgba(9, 50, 120, 0.06);
+  --swjtu-shadow-md: 0 8px 20px rgba(10, 81, 174, 0.10);
+  --swjtu-shadow-lg: 0 14px 36px rgba(9, 50, 120, 0.14);
+
+  /* 8. 动效节奏 */
+  --swjtu-dur-fast: 150ms;
+  --swjtu-dur-base: 220ms;
+  --swjtu-dur-slow: 320ms;
+  --swjtu-ease-fast: cubic-bezier(0.2, 0, 0, 1);
+  --swjtu-ease-base: cubic-bezier(0.22, 1, 0.36, 1);
+  --swjtu-ease-slow: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 可选复用：信息学院风“左实右隐”圆角胶囊栏目标题 */
+.swjtu-section-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 36px 8px 18px;
+  border-radius: 10px 0 0 10px;
+  background: var(--swjtu-grad-pill-title);
+  color: #ffffff;
+  font-weight: 600;
+}
+.swjtu-section-pill__en {
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.55);
+  font-size: var(--swjtu-text-kicker);
+  letter-spacing: 0.1em;
+  opacity: 0.9;
+}
+
+/* 可选复用：学术双线端点居中标题 */
+.swjtu-ornament-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--swjtu-cobalt);
+  font-weight: 600;
+}
+.swjtu-ornament-title::before,
+.swjtu-ornament-title::after {
+  content: "";
+  width: 64px;
+  height: 1px;
+}
+.swjtu-ornament-title::before {
+  background: linear-gradient(90deg, rgba(10, 81, 174, 0), var(--swjtu-cobalt));
+}
+.swjtu-ornament-title::after {
+  background: linear-gradient(90deg, var(--swjtu-cobalt), rgba(10, 81, 174, 0));
+}
+
+/* 可选复用：学术分段胶囊筛选条 */
+.swjtu-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: #eef3f9;
+  border: 1px solid var(--swjtu-border);
+  border-radius: var(--swjtu-radius-md);
+}
+.swjtu-segmented__item {
+  border: 0;
+  background: transparent;
+  color: var(--swjtu-muted);
+  border-radius: var(--swjtu-radius-sm);
+  padding: 7px 14px;
+  font-size: var(--swjtu-text-ui);
+  font-weight: 500;
+  transition: background var(--swjtu-dur-fast) var(--swjtu-ease-fast),
+              color var(--swjtu-dur-fast) var(--swjtu-ease-fast),
+              box-shadow var(--swjtu-dur-fast) var(--swjtu-ease-fast);
+}
+.swjtu-segmented__item:hover {
+  color: var(--swjtu-cobalt);
+}
+.swjtu-segmented__item.is-active,
+.swjtu-segmented__item[aria-pressed="true"] {
+  background: var(--swjtu-surface);
+  color: var(--swjtu-cobalt);
+  font-weight: 600;
+  box-shadow: var(--swjtu-shadow-xs);
+}
+
+/* 可选复用：标准页面切换与加载骨架动画 */
+.swjtu-page-enter-active,
+.swjtu-page-leave-active {
+  transition: opacity var(--swjtu-dur-base) var(--swjtu-ease-base),
+              transform var(--swjtu-dur-base) var(--swjtu-ease-base);
+}
+.swjtu-page-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.swjtu-page-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+@keyframes swjtu-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.swjtu-skeleton {
+  background: linear-gradient(90deg, #edf2f8 25%, #f7faff 50%, #edf2f8 75%);
+  background-size: 200% 100%;
+  animation: swjtu-shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--swjtu-radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swjtu-page-enter-active,
+  .swjtu-page-leave-active,
+  .swjtu-segmented__item {
+    transition: none !important;
+  }
+  .swjtu-skeleton {
+    animation: none !important;
+  }
+}

@@ -6,16 +6,22 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
-  padding: 0 17px;
-  border: 1px solid #0066a0;
+  min-height: 50px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 28px;
-  background: #0075b7;
+  background: linear-gradient(135deg, var(--swjtu-navy), var(--swjtu-cobalt));
   color: #fff;
   font: inherit;
   font-size: 14px;
-  box-shadow: 0 5px 22px #123b5a25;
+  box-shadow: 0 8px 24px rgba(9, 50, 120, 0.24);
   cursor: pointer;
+  transition: transform var(--swjtu-dur-fast) var(--swjtu-ease-fast),
+              box-shadow var(--swjtu-dur-fast) var(--swjtu-ease-fast);
+}
+.tutor-launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(9, 50, 120, 0.32);
 }
 .tutor-launcher svg {
   width: 23px;
@@ -68,7 +74,7 @@
   gap: 16px;
   flex-shrink: 0;
   padding: 16px 20px;
-  background: #093278;
+  background: var(--swjtu-grad-header);
   color: #fff;
   cursor: grab;
   touch-action: none;

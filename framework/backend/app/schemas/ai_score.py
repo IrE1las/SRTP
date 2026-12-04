@@ -6,15 +6,6 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 
 
-class WrongOperation(BaseModel):
-    """Wrong or failed operation summary."""
-
-    sequence_no: int
-    operation: str
-    target: str
-    error: str | None = None
-
-
 class AiScoreResponse(BaseModel):
     """AI score response."""
 
@@ -31,11 +22,3 @@ class AiScoreResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
-
-
-class AiScoreSummaryResponse(BaseModel):
-    """Compact score summary."""
-
-    session_id: int
-    total_score: float
-    ai_comment: str

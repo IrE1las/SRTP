@@ -7,7 +7,7 @@ import unicodedata
 from pathlib import Path
 
 from fastapi import HTTPException
-from sqlalchemy import update
+from sqlalchemy import case, func, update
 from sqlalchemy.exc import IntegrityError
 
 from app.models.chapter_bank import ChapterBankQuestion
@@ -88,27 +88,28 @@ def available_questions(db, chapter=None):
     return [(row, rule) for row in query.all() for rule in [effective_rule(row, rules)] if valid_rule(row, rule)]
 
 
-def bookmark_ids(db, user_id, chapter=None):
-    eligible = [row.id for row, _ in available_questions(db, chapter)]
-    query = db.query(PracticeBookmark.question_id).join(ChapterBankQuestion,
-        ChapterBankQuestion.id == PracticeBookmark.question_id).filter(PracticeBookmark.user_id == user_id, PracticeBookmark.question_id.in_(eligible))
-    if chapter is not None:
-        query = query.filter(
-            ChapterBankQuestion.chapter == chapter)
+def bookmark_ids(db, user_id, chapter=None, *, eligible=None):
+    if eligible is None:
+        eligible = [row.id for row, _ in available_questions(db, chapter)]
+    query = db.query(PracticeBookmark.question_id).filter(
+        PracticeBookmark.user_id == user_id, PracticeBookmark.question_id.in_(eligible))
     return [qid for (qid,) in query.order_by(PracticeBookmark.question_id).all()]
 
 
 def chapters(db, user_id):
     available = available_questions(db)
-    marked = set(bookmark_ids(db, user_id))
-    history = db.query(PracticeAttempt).filter_by(user_id=user_id).filter(PracticeAttempt.submitted_at.is_not(None)).all()
-    attempted = {item.question_id for item in history}
-    correct = {item.question_id for item in history if (item.feedback or {}).get('correct') is True}
+    eligible = [row.id for row, _ in available]
+    marked = set(bookmark_ids(db, user_id, eligible=eligible))
+    correct_answer = func.json_type(PracticeAttempt.feedback, '$.correct') == 'true'
+    history = db.query(PracticeAttempt.question_id, func.max(case((correct_answer, 1), else_=0))).filter(
+        PracticeAttempt.user_id == user_id, PracticeAttempt.submitted_at.is_not(None),
+        PracticeAttempt.question_id.in_(eligible)).group_by(PracticeAttempt.question_id)
+    progress = dict(history.all())
     return [dict(id=i, title=title,
                  available=sum(row.chapter == i for row, _ in available),
                  total_objective=sum(row.chapter == i for row, _ in available),
-                 attempted=sum(row.chapter == i and row.id in attempted for row, _ in available),
-                 ever_correct=sum(row.chapter == i and row.id in correct for row, _ in available),
+                 attempted=sum(row.chapter == i and row.id in progress for row, _ in available),
+                 ever_correct=sum(row.chapter == i and bool(progress.get(row.id)) for row, _ in available),
                  bookmarked=sum(row.chapter == i and row.id in marked for row, _ in available))
             for i, title in enumerate(CHAPTERS, 1)]
 
@@ -133,7 +134,7 @@ def public_attempt(db, attempt, user_id):
 def study_questions(db, user_id, chapter):
     """Whole-chapter learning, with only this reader's submitted feedback."""
     pool = sorted(available_questions(db, chapter), key=lambda item: item[0].id)
-    marked = set(bookmark_ids(db, user_id, chapter))
+    marked = set(bookmark_ids(db, user_id, eligible=[row.id for row, _ in pool]))
     history = db.query(PracticeAttempt).filter_by(user_id=user_id, chapter=chapter).order_by(
         PracticeAttempt.created_at.desc(), PracticeAttempt.id.desc()).all()
     latest, attempted, correct = {}, set(), set()

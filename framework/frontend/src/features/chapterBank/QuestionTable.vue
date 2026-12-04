@@ -1,6 +1,18 @@
 <template>
   <main class="question-directory">
-    <header class="directory-heading"><div><router-link to="/student/chapter-bank">返回章节练习</router-link><h1>全部题目</h1><p>浏览六章已开放练习的题目，右侧显示当前账号是否曾经答对。</p></div><span>{{ total }} 道题</span></header>
+    <header class="directory-heading">
+      <div><h1>客观题库</h1></div>
+      <span class="directory-count">共 {{ total }} 道题</span>
+    </header>
+
+    <nav class="swjtu-tabs" aria-label="客观题库视图">
+      <router-link class="swjtu-tabs__item" to="/student/chapter-bank">章节练习</router-link>
+      <router-link class="swjtu-tabs__item is-active" aria-current="page" to="/student/chapter-bank/all">
+        全部题目表格
+        <span class="swjtu-tabs__badge">{{ total }}</span>
+      </router-link>
+    </nav>
+
     <form class="directory-filters" @submit.prevent="table.apply">
       <label>章节<el-select v-model="filters.chapter" placeholder="全部章节" aria-label="按章节筛选" @change="table.apply"><el-option label="全部章节" value=""/><el-option v-for="(title,index) in chapterTitles" :key="index" :label="`${index+1} · ${title}`" :value="index+1"/></el-select></label>
       <label>题型<el-select v-model="filters.kind" aria-label="按题型筛选" @change="table.apply"><el-option label="全部题型" value="objective"/><el-option v-for="(title,value) in questionKinds" :key="value" :label="title" :value="value"/></el-select></label>
@@ -30,6 +42,40 @@ onMounted(table.load)
 onBeforeUnmount(table.dispose)
 </script>
 <style scoped>
-.swipe-note{display:none}@media(max-width:650px){.swipe-note{display:block;margin:0;padding:12px 14px;font-size:12px;color:#708094;background:#f3f7fa}.directory-table :deep(.el-table__cell.el-table-fixed-column--right){position:static}.directory-table :deep(.el-table-fixed-column--right:before){display:none}}
-.question-directory{width:100%;margin:0;color:#19334d}.directory-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:25px}.directory-heading a{font-size:13px}.directory-heading h1{font-size:28px;font-weight:600;margin:14px 0 10px}.directory-heading p{font-size:14px;color:#708094;margin:0;line-height:1.8}.directory-heading>span{font-size:14px;white-space:nowrap;color:#708094}.directory-filters{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:20px}.directory-filters>label{display:grid;gap:9px;font-size:12px;color:#708094;width:175px}.directory-filters>label:first-child{width:240px}.directory-search{display:flex;gap:9px;flex:1;min-width:240px}.directory-table{border:1px solid #dfe7ee;border-top:3px solid #c6aa70;background:white;border-radius:8px;overflow:hidden}.directory-table :deep(.el-table){--el-table-header-bg-color:#f3f7fa}.directory-table :deep(.el-table .cell){padding:14px 20px;line-height:1.8}.directory-table small{display:block;font-size:11px;color:#899aa9;margin-top:5px}.directory-stem{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#19334d;font-size:14px;line-height:1.9}.question-chapter{font-size:14px}.question-id{display:block;font-size:10px;color:#91a0ac;margin-top:9px}.question-material{font-size:12px;color:#58778d;margin-top:10px}.question-material summary{cursor:pointer;color:#0075b7}.question-material ol{padding:0;list-style:none;line-height:1.9}.question-material li{margin:5px 0}.question-material img{max-width:100%;max-height:250px;object-fit:contain;display:block;margin:12px 0}.answer-history{font-size:13px;color:#7d8c99}.answer-history.correct{color:#287d5f}.answer-history.attempted{color:#b26d3d}.directory-footer{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:20px;flex-wrap:wrap;border-top:1px solid #e6ebf1}.directory-footer p{font-size:12px;color:#899aa9;margin:0}.directory-error{background:#fff1ea;color:#a0593b;padding:14px;font-size:13px}.directory-error button{margin-left:16px;border:0;background:none;color:#0075b7;cursor:pointer}@media(max-width:650px){.directory-heading{align-items:flex-start}.directory-heading h1{font-size:24px}.directory-filters{gap:12px}.directory-filters>label,.directory-filters>label:first-child{width:calc(50% - 6px)}.directory-search{width:100%;flex-basis:100%}.directory-footer{padding:14px}.directory-footer :deep(.el-pagination){max-width:100%;overflow:auto}}
+.swipe-note{display:none}
+.question-directory{width:100%;margin:0;color:var(--swjtu-ink)}
+.directory-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:14px}
+.directory-heading h1{font-size:var(--swjtu-text-h1);font-weight:600;margin:0}
+.directory-count{font-size:13.5px;white-space:nowrap;color:var(--swjtu-muted);font-variant-numeric:tabular-nums}
+.directory-filters{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px;padding:16px;background:var(--swjtu-surface);border:1px solid var(--swjtu-border);border-radius:var(--swjtu-radius-lg)}
+.directory-filters>label{display:grid;gap:7px;font-size:12.5px;color:var(--swjtu-muted);width:170px}
+.directory-filters>label:first-child{width:236px}
+.directory-search{display:flex;gap:9px;flex:1;min-width:240px}
+.directory-table{border:1px solid var(--swjtu-border);border-top:3px solid var(--swjtu-cobalt);background:var(--swjtu-surface);border-radius:var(--swjtu-radius-lg);overflow:hidden;box-shadow:var(--swjtu-shadow-xs)}
+.directory-table :deep(.el-table .cell){padding:12px 18px;line-height:1.75}
+.directory-table small{display:block;font-size:12px;color:var(--swjtu-muted);margin-top:4px}
+.directory-stem{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--swjtu-ink);font-size:14.5px;line-height:1.85}
+.question-chapter{font-size:14px;font-weight:600;color:var(--swjtu-cobalt)}
+.question-id{display:block;font-size:11px;color:var(--swjtu-muted);margin-top:8px}
+.question-material{font-size:13px;color:var(--swjtu-text);margin-top:10px}
+.question-material summary{cursor:pointer;color:var(--swjtu-cobalt)}
+.question-material ol{padding:0;list-style:none;line-height:1.85}
+.question-material li{margin:4px 0}
+.question-material img{max-width:100%;max-height:250px;object-fit:contain;display:block;margin:12px 0}
+.answer-history{font-size:13.5px;color:var(--swjtu-muted)}
+.answer-history.correct{color:var(--swjtu-success);font-weight:600}
+.answer-history.attempted{color:var(--swjtu-warning)}
+.directory-footer{display:flex;justify-content:flex-end;gap:20px;align-items:center;padding:16px 20px;flex-wrap:wrap;border-top:1px solid var(--swjtu-border-light)}
+.directory-error{background:var(--swjtu-danger-bg);color:var(--swjtu-danger);padding:12px 16px;border-radius:var(--swjtu-radius-md);font-size:13.5px}
+.directory-error button{margin-left:14px;border:0;background:none;color:var(--swjtu-cobalt);cursor:pointer}
+@media(max-width:650px){
+  .swipe-note{display:block;margin:0;padding:10px 14px;font-size:12px;color:var(--swjtu-muted);background:var(--swjtu-surface-soft)}
+  .directory-table :deep(.el-table__cell.el-table-fixed-column--right){position:static}
+  .directory-table :deep(.el-table-fixed-column--right:before){display:none}
+  .directory-filters{gap:10px;padding:12px}
+  .directory-filters>label,.directory-filters>label:first-child{width:calc(50% - 5px)}
+  .directory-search{width:100%;flex-basis:100%}
+  .directory-footer{padding:14px;justify-content:center}
+  .directory-footer :deep(.el-pagination){max-width:100%;overflow:auto}
+}
 </style>
