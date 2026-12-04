@@ -28,7 +28,7 @@
 
     <section class="login-panel">
       <div class="login-panel-top">
-        <span>SRTP <i>/</i> 西南交通大学</span>
+        <span>西南交通大学</span>
         <div class="panel-top-links">
           <a href="https://www.swjtu.edu.cn/" target="_blank" rel="noopener noreferrer">学校官网 ↗</a>
           <a href="https://sist.swjtu.edu.cn/" target="_blank" rel="noopener noreferrer">信息学院 ↗</a>

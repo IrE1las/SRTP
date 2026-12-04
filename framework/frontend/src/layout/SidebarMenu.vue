@@ -3,7 +3,6 @@
     <div class="sidebar-caption">
       <span class="caption-mark" aria-hidden="true"></span>
       <span>导航目录</span>
-      <span class="version-tag">SRTP</span>
     </div>
     <nav aria-label="主导航" class="sidebar-navigation">
       <section v-for="group in groups" :key="group.title" class="nav-group">
