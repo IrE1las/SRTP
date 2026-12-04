@@ -1,138 +1,147 @@
 <template>
   <div class="login-page">
-    <section class="login-story" aria-label="西南交通大学主题">
-      <img class="login-campus" src="/brand/swjtu-campus.png" alt="西南交通大学校门" />
-      <svg class="login-arch-ornament" viewBox="0 0 600 420" fill="none" aria-hidden="true">
-        <path d="M90 420V210C90 94 184 18 300 18C416 18 510 94 510 210V420" stroke="currentColor" stroke-width="1.2" />
-        <path d="M136 420V216C136 122 209 56 300 56C391 56 464 122 464 216V420" stroke="currentColor" stroke-width="0.9" stroke-dasharray="5 6" />
-        <line x1="20" y1="362" x2="580" y2="362" stroke="currentColor" stroke-width="1" />
-        <line x1="20" y1="378" x2="580" y2="378" stroke="currentColor" stroke-width="0.8" />
-      </svg>
+    <div class="login-campus-layer" aria-hidden="true">
+      <img class="login-campus" src="/brand/swjtu-gate.jpg" alt="" />
+      <div class="login-campus-scrim"></div>
+    </div>
+
+    <header class="login-topbar">
       <a class="login-university" href="https://www.swjtu.edu.cn/" target="_blank" rel="noopener noreferrer">
         <img src="/brand/swjtu-logo.png" alt="西南交通大学 Southwest Jiaotong University" />
       </a>
-      <div class="login-story-content">
-        <p class="login-eyebrow"><span></span> RAILWAY INTERLOCKING LAB</p>
-        <h1>铁路计算机联锁<br /><span>仿真实训系统</span></h1>
-        <div class="story-rule"></div>
-      </div>
-      <div class="story-footer">
-        <span>竢实扬华 · 自强不息</span>
-        <nav class="story-links" aria-label="校院官网">
-          <a href="https://www.swjtu.edu.cn/" target="_blank" rel="noopener noreferrer">学校官网 ↗</a>
-          <a href="https://sist.swjtu.edu.cn/" target="_blank" rel="noopener noreferrer">信息学院 ↗</a>
-          <a href="https://www.swjtu.edu.cn/xxgk/xswh.htm" target="_blank" rel="noopener noreferrer">交大文化 ↗</a>
-        </nav>
-      </div>
-    </section>
+      <nav class="panel-top-links" aria-label="校院官网链接">
+        <a href="https://www.swjtu.edu.cn/" target="_blank" rel="noopener noreferrer">学校官网 ↗</a>
+        <a href="https://sist.swjtu.edu.cn/" target="_blank" rel="noopener noreferrer">信息学院 ↗</a>
+        <a href="https://www.swjtu.edu.cn/xxgk/xswh.htm" target="_blank" rel="noopener noreferrer">交大文化 ↗</a>
+      </nav>
+    </header>
 
-    <section class="login-panel">
-      <div class="login-panel-top">
-        <span>西南交通大学</span>
-        <div class="panel-top-links">
-          <a href="https://www.swjtu.edu.cn/" target="_blank" rel="noopener noreferrer">学校官网 ↗</a>
-          <a href="https://sist.swjtu.edu.cn/" target="_blank" rel="noopener noreferrer">信息学院 ↗</a>
-        </div>
-      </div>
+    <main class="login-stage">
+      <section class="login-story" aria-label="西南交通大学主题">
+        <div class="login-story-content">
+          <div class="title-block">
+            <h1>铁路计算机联锁仿真实训系统</h1>
+            <p class="login-subtitle">RAILWAY INTERLOCKING SIMULATION &amp; TRAINING SYSTEM</p>
+            <div class="story-rule" aria-hidden="true"></div>
+          </div>
 
-      <div class="login-form-wrap">
-        <p class="form-eyebrow">RAILWAY INTERLOCKING LAB</p>
-        <h2>{{ activeTab === 'login' ? '用户登录' : '注册账号' }}</h2>
-        <p class="form-intro">铁路计算机联锁仿真实训系统</p>
-
-        <div class="swjtu-segmented login-mode-switch" role="tablist" aria-label="登录与注册切换">
-          <button
-            type="button"
-            role="tab"
-            class="swjtu-segmented__item"
-            :class="{ 'is-active': activeTab === 'login' }"
-            :aria-selected="activeTab === 'login'"
-            @click="activeTab = 'login'"
-          >
-            账号登录
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="swjtu-segmented__item"
-            :class="{ 'is-active': activeTab === 'register' }"
-            :aria-selected="activeTab === 'register'"
-            @click="activeTab = 'register'"
-          >
-            注册账号
-          </button>
-        </div>
-
-        <Transition name="swjtu-tab" mode="out-in">
-          <el-form
-            v-if="activeTab === 'login'"
-            key="login"
-            ref="loginFormRef"
-            class="auth-form"
-            :model="loginForm"
-            :rules="loginRules"
-            label-position="top"
-            size="large"
-            @submit.prevent="handleLogin"
-          >
-            <el-form-item label="用户名" prop="username">
-              <el-input v-model.trim="loginForm.username" placeholder="请输入用户名" autocomplete="username" :prefix-icon="User" />
-            </el-form-item>
-            <el-form-item label="密码" prop="password">
-              <el-input v-model="loginForm.password" type="password" placeholder="请输入密码" show-password autocomplete="current-password" :prefix-icon="Lock" />
-            </el-form-item>
-            <el-button native-type="submit" type="primary" class="submit-button" :loading="loginLoading">
-              登录 <el-icon><Right /></el-icon>
-            </el-button>
-          </el-form>
-
-          <el-form
-            v-else
-            key="register"
-            ref="registerFormRef"
-            class="auth-form"
-            :model="registerForm"
-            :rules="registerRules"
-            label-position="top"
-            size="large"
-            @submit.prevent="handleRegister"
-          >
-            <el-form-item label="用户名" prop="username">
-              <el-input v-model.trim="registerForm.username" placeholder="3-50 位用户名" autocomplete="username" />
-            </el-form-item>
-            <el-form-item label="密码" prop="password">
-              <el-input v-model="registerForm.password" type="password" show-password placeholder="至少 6 位" autocomplete="new-password" />
-            </el-form-item>
-            <div class="register-row">
-              <el-form-item label="真实姓名" prop="real_name">
-                <el-input v-model.trim="registerForm.real_name" placeholder="请输入真实姓名" autocomplete="name" />
-              </el-form-item>
-              <el-form-item label="角色" prop="role">
-                <el-select v-model="registerForm.role" class="full-width">
-                  <el-option label="学生" value="student" />
-                  <el-option label="教师" value="teacher" />
-                </el-select>
-              </el-form-item>
+          <!-- 西南交通大学官方十六字校训 -->
+          <div class="motto-showcase" aria-label="西南交通大学校训">
+            <div class="motto-grid">
+              <span>精勤求学</span>
+              <i></i>
+              <span>敦笃励志</span>
+              <i></i>
+              <span>果毅力行</span>
+              <i></i>
+              <span>忠恕任事</span>
             </div>
-            <div v-if="registerForm.role === 'student'" class="register-row">
-              <el-form-item label="学号" prop="student_id">
-                <el-input v-model.trim="registerForm.student_id" placeholder="请输入学号" />
-              </el-form-item>
-              <el-form-item label="班级" prop="class_name">
-                <el-input v-model.trim="registerForm.class_name" placeholder="请输入班级" />
-              </el-form-item>
-            </div>
-            <el-button native-type="submit" type="primary" class="submit-button" :loading="registerLoading">
-              创建账号 <el-icon><Right /></el-icon>
-            </el-button>
-          </el-form>
-        </Transition>
-      </div>
+          </div>
+        </div>
+      </section>
 
-      <footer class="login-panel-footer">
-        <span>西南交通大学 · 铁路计算机联锁仿真实训系统</span>
-      </footer>
-    </section>
+      <section class="login-panel" aria-label="账号认证">
+        <div class="login-card-wrap">
+          <div class="login-card">
+            <div class="login-card-accent" aria-hidden="true"></div>
+
+            <nav class="login-card-tabs" role="tablist" aria-label="登录与注册切换">
+              <button
+                type="button"
+                role="tab"
+                class="login-card-tab"
+                :class="{ 'is-active': activeTab === 'login' }"
+                :aria-selected="activeTab === 'login'"
+                @click="activeTab = 'login'"
+              >
+                账号登录
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="login-card-tab"
+                :class="{ 'is-active': activeTab === 'register' }"
+                :aria-selected="activeTab === 'register'"
+                @click="activeTab = 'register'"
+              >
+                注册账号
+              </button>
+            </nav>
+
+            <div class="login-card-body">
+              <Transition name="swjtu-tab" mode="out-in">
+                <el-form
+                  v-if="activeTab === 'login'"
+                  key="login"
+                  ref="loginFormRef"
+                  class="auth-form"
+                  :model="loginForm"
+                  :rules="loginRules"
+                  label-position="top"
+                  size="large"
+                  @submit.prevent="handleLogin"
+                >
+                  <el-form-item label="用户名" prop="username">
+                    <el-input v-model.trim="loginForm.username" placeholder="请输入用户名" autocomplete="username" :prefix-icon="User" />
+                  </el-form-item>
+                  <el-form-item label="密码" prop="password">
+                    <el-input v-model="loginForm.password" type="password" placeholder="请输入密码" show-password autocomplete="current-password" :prefix-icon="Lock" />
+                  </el-form-item>
+                  <el-button native-type="submit" type="primary" class="submit-button" :loading="loginLoading">
+                    登录 <el-icon><Right /></el-icon>
+                  </el-button>
+                </el-form>
+
+                <el-form
+                  v-else
+                  key="register"
+                  ref="registerFormRef"
+                  class="auth-form"
+                  :model="registerForm"
+                  :rules="registerRules"
+                  label-position="top"
+                  size="large"
+                  @submit.prevent="handleRegister"
+                >
+                  <el-form-item label="用户名" prop="username">
+                    <el-input v-model.trim="registerForm.username" placeholder="3-50 位用户名" autocomplete="username" />
+                  </el-form-item>
+                  <el-form-item label="密码" prop="password">
+                    <el-input v-model="registerForm.password" type="password" show-password placeholder="至少 6 位" autocomplete="new-password" />
+                  </el-form-item>
+                  <div class="register-row">
+                    <el-form-item label="真实姓名" prop="real_name">
+                      <el-input v-model.trim="registerForm.real_name" placeholder="请输入真实姓名" autocomplete="name" />
+                    </el-form-item>
+                    <el-form-item label="角色" prop="role">
+                      <el-select v-model="registerForm.role" class="full-width">
+                        <el-option label="学生" value="student" />
+                        <el-option label="教师" value="teacher" />
+                      </el-select>
+                    </el-form-item>
+                  </div>
+                  <div v-if="registerForm.role === 'student'" class="register-row">
+                    <el-form-item label="学号" prop="student_id">
+                      <el-input v-model.trim="registerForm.student_id" placeholder="请输入学号" />
+                    </el-form-item>
+                    <el-form-item label="班级" prop="class_name">
+                      <el-input v-model.trim="registerForm.class_name" placeholder="请输入班级" />
+                    </el-form-item>
+                  </div>
+                  <el-button native-type="submit" type="primary" class="submit-button" :loading="registerLoading">
+                    创建账号 <el-icon><Right /></el-icon>
+                  </el-button>
+                </el-form>
+              </Transition>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="login-footer">
+      <span class="story-campus-note">竢实扬华 · 自强不息</span>
+    </footer>
   </div>
 </template>
 
@@ -225,190 +234,270 @@ async function handleRegister() {
 </script>
 
 <style scoped>
+/* 一体化交大深蓝全屏画布（无缝延展，无生硬白板割裂） */
 .login-page {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 52% 48%;
-  background: var(--swjtu-surface);
-}
-.login-story {
   position: relative;
-  background: var(--swjtu-navy-deep);
   min-height: 100vh;
   overflow: hidden;
-  color: #ffffff;
   isolation: isolate;
+  color: #ffffff;
   display: flex;
   flex-direction: column;
-  padding: 40px 52px 30px;
+  padding: 36px 56px 26px;
+  background:
+    radial-gradient(circle at 84% 26%, rgba(0, 145, 211, 0.28) 0%, transparent 44%),
+    radial-gradient(circle at 74% 80%, rgba(148, 188, 255, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 16% 18%, rgba(10, 81, 174, 0.26) 0%, transparent 42%),
+    linear-gradient(128deg, #051c48 0%, #093278 46%, #0b4a9c 80%, #072863 100%);
+}
+
+/* 左下方完整南门实景：顶部与右侧双向渐隐融入交大蓝全景 */
+.login-campus-layer {
+  position: absolute;
+  left: -10px;
+  bottom: -10px;
+  width: 72%;
+  height: 76%;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.22) 14%,
+      rgba(0, 0, 0, 0.84) 32%,
+      #000000 50%,
+      #000000 100%
+    ),
+    linear-gradient(
+      to right,
+      #000000 0%,
+      #000000 66%,
+      rgba(0, 0, 0, 0.65) 82%,
+      transparent 100%
+    );
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.22) 14%,
+      rgba(0, 0, 0, 0.84) 32%,
+      #000000 50%,
+      #000000 100%
+    ),
+    linear-gradient(
+      to right,
+      #000000 0%,
+      #000000 66%,
+      rgba(0, 0, 0, 0.65) 82%,
+      transparent 100%
+    );
+  mask-composite: intersect;
 }
 .login-campus {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
-  object-position: 38% center;
-  z-index: -3;
+  object-position: 92% bottom;
+  filter: saturate(0.55) contrast(1.06) brightness(0.92);
 }
-.login-story::before {
-  content: "";
+.login-campus-scrim {
   position: absolute;
   inset: 0;
-  z-index: -2;
-  background: linear-gradient(155deg, rgba(7, 40, 99, 0.88) 0%, rgba(10, 81, 174, 0.78) 52%, rgba(7, 40, 99, 0.94) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(7, 40, 99, 0.72) 0%,
+    rgba(9, 50, 120, 0.40) 34%,
+    rgba(10, 74, 158, 0.42) 72%,
+    rgba(6, 33, 82, 0.88) 100%
+  );
 }
-.login-story::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(circle at 18% 82%, rgba(0, 145, 211, 0.24) 0%, transparent 56%);
-}
-.login-arch-ornament {
-  position: absolute;
-  right: -40px;
-  bottom: 48px;
-  width: min(460px, 72%);
-  color: rgba(210, 232, 255, 0.14);
-  z-index: -1;
-  pointer-events: none;
+
+/* 顶部统一通栏：左校徽 + 右官方外链 */
+.login-topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
 }
 .login-university {
   display: inline-block;
-  width: 264px;
+  width: 256px;
+  transition: opacity var(--swjtu-dur-fast) var(--swjtu-ease-fast);
+}
+.login-university:hover {
+  opacity: 0.92;
 }
 .login-university img {
   width: 100%;
   display: block;
 }
-.login-story-content {
-  margin: auto 0;
-  padding: 48px 0 72px;
-}
-.login-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: #cfe3fb;
-  font-size: 13px;
-  letter-spacing: 2.6px;
-  margin: 0 0 26px;
-}
-.login-eyebrow span {
-  width: 30px;
-  height: 2px;
-  background: var(--swjtu-gold);
-}
-.login-story h1 {
-  font-family: var(--swjtu-font-serif);
-  font-size: clamp(34px, 3.6vw, 52px);
-  font-weight: 600;
-  letter-spacing: 4px;
-  line-height: 1.45;
-  margin: 0;
-  color: #ffffff;
-}
-.login-story h1 span {
-  color: #e9f2fc;
-}
-.story-rule {
-  width: 68px;
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--swjtu-gold), rgba(230, 217, 172, 0.15));
-  margin-top: 28px;
-}
-.story-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.22);
-  padding-top: 18px;
-  font-size: 14px;
-  color: #d0e2f7;
-  letter-spacing: 1px;
-}
-.story-links {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-.story-links a {
-  color: #e4effc;
-  font-size: 13.5px;
-}
-.story-links a:hover {
-  color: #ffd71c;
-}
-
-.login-panel {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 36px 52px 26px;
-  background: var(--swjtu-surface);
-}
-.login-panel-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  color: var(--swjtu-muted);
-  font-size: 13.5px;
-  letter-spacing: 0.6px;
-}
-.login-panel-top i {
-  font-style: normal;
-  color: var(--swjtu-border-strong);
-  margin: 0 7px;
-}
 .panel-top-links {
   display: flex;
-  gap: 16px;
+  align-items: center;
+  gap: 22px;
 }
 .panel-top-links a {
   font-size: 13.5px;
-  color: var(--swjtu-muted);
+  color: rgba(219, 234, 254, 0.84);
+  letter-spacing: 0.4px;
+  transition: color var(--swjtu-dur-fast) var(--swjtu-ease-fast);
 }
 .panel-top-links a:hover {
-  color: var(--swjtu-cobalt);
+  color: #ffffff;
 }
 
-.login-form-wrap {
-  width: 100%;
-  max-width: 400px;
-  margin: auto;
-  padding: 40px 0 52px;
+/* 中央主体舞台：左品牌与南门景观 / 右通透磨砂玻璃认证卡 */
+.login-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(390px, 432px);
+  gap: 48px;
+  align-items: stretch;
 }
-.form-eyebrow {
-  font-size: 12px;
-  color: var(--swjtu-cobalt);
+.login-story {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.login-story-content {
+  margin-top: 54px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.title-block h1 {
+  font-family: var(--swjtu-font-serif);
+  font-size: clamp(24px, 2.55vw, 40px);
+  font-weight: 600;
   letter-spacing: 2.2px;
-  font-weight: 600;
-  margin: 0 0 10px;
-}
-.login-form-wrap h2 {
+  line-height: 1.3;
+  white-space: nowrap;
   margin: 0;
-  font-size: 28px;
-  font-weight: 600;
-  color: var(--swjtu-ink);
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(4, 22, 56, 0.35);
 }
-.form-intro {
-  color: var(--swjtu-muted);
-  font-size: 14.5px;
-  margin: 8px 0 26px;
+.login-subtitle {
+  margin: 14px 0 0;
+  color: rgba(214, 232, 253, 0.88);
+  font-size: 12.5px;
+  letter-spacing: 2.4px;
 }
-.login-mode-switch {
+.story-rule {
+  width: 78px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--swjtu-gold) 0%, rgba(148, 188, 255, 0.65) 58%, rgba(255, 255, 255, 0) 100%);
+  margin-top: 20px;
+}
+
+/* 交大校训毛玻璃徽章条 */
+.motto-showcase {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 14px 24px;
+  border-radius: var(--swjtu-radius-lg);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+}
+.motto-grid {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: var(--swjtu-font-serif);
+  font-size: 16px;
+  letter-spacing: 2.5px;
+  color: #f3f7fd;
+}
+.motto-grid i {
+  width: 1px;
+  height: 14px;
+  background: rgba(230, 217, 172, 0.45);
+}
+
+/* 右侧透明背景认证区 + 交大蓝磨砂玻璃登录卡片 */
+.login-panel {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  background: transparent;
+}
+.login-card-wrap {
+  width: 100%;
+  max-width: 428px;
+  padding: 20px 0;
+}
+.login-card {
+  background: linear-gradient(156deg, rgba(15, 62, 138, 0.50) 0%, rgba(7, 34, 84, 0.64) 100%);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(186, 218, 255, 0.24);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 24px 60px rgba(3, 16, 44, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.login-card-accent {
+  height: 3px;
+  background: linear-gradient(90deg, var(--swjtu-gold) 0%, #5ec2ff 48%, #0a51ae 100%);
+}
+.login-card-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  width: 100%;
-  margin-bottom: 26px;
+  background: rgba(4, 22, 56, 0.26);
+  border-bottom: 1px solid rgba(186, 218, 255, 0.16);
 }
-.login-mode-switch .swjtu-segmented__item {
-  justify-content: center;
-  min-height: 40px;
+.login-card-tab {
+  position: relative;
+  min-height: 54px;
+  border: 0;
+  background: transparent;
+  color: rgba(206, 226, 250, 0.72);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  transition: color var(--swjtu-dur-fast) var(--swjtu-ease-fast),
+              background var(--swjtu-dur-fast) var(--swjtu-ease-fast);
+}
+.login-card-tab::after {
+  content: "";
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, #6cc6ff, #cfe9ff);
+  transform: scaleX(0);
+  transition: transform var(--swjtu-dur-base) var(--swjtu-ease-base);
+}
+.login-card-tab:hover {
+  color: #ffffff;
+}
+.login-card-tab.is-active {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-weight: 600;
+}
+.login-card-tab.is-active::after {
+  transform: scaleX(1);
+}
+
+.login-card-body {
+  padding: 30px 32px 34px;
 }
 .auth-form :deep(.el-form-item) {
   margin-bottom: 20px;
@@ -417,56 +506,94 @@ async function handleRegister() {
   font-size: 14px;
   margin-bottom: 7px;
   line-height: 1.45;
-  color: var(--swjtu-text);
+  color: #e9f3ff;
+  font-weight: 500;
+}
+.auth-form :deep(.el-form-item.is-required:not(.is-no-asterisk) > .el-form-item__label::before) {
+  color: #ff9e9e;
+}
+.auth-form :deep(.el-form-item__error) {
+  color: #ffb3b3;
 }
 .auth-form :deep(.el-input__wrapper),
 .auth-form :deep(.el-select__wrapper) {
   min-height: 44px;
-  background: var(--swjtu-surface-soft);
+  background: rgba(5, 22, 56, 0.42);
   border-radius: var(--swjtu-radius-sm);
-  box-shadow: 0 0 0 1px var(--swjtu-border) inset;
+  box-shadow: 0 0 0 1px rgba(176, 212, 255, 0.24) inset;
   transition: box-shadow var(--swjtu-dur-fast) var(--swjtu-ease-fast),
               background var(--swjtu-dur-fast) var(--swjtu-ease-fast);
 }
+.auth-form :deep(.el-input__wrapper:hover),
+.auth-form :deep(.el-select__wrapper:hover) {
+  box-shadow: 0 0 0 1px rgba(176, 212, 255, 0.42) inset;
+}
 .auth-form :deep(.el-input__wrapper.is-focus),
 .auth-form :deep(.el-select__wrapper.is-focused) {
-  background: #ffffff;
-  box-shadow: 0 0 0 1.5px var(--swjtu-cobalt) inset;
+  background: rgba(6, 28, 70, 0.64);
+  box-shadow:
+    0 0 0 1.5px #70c8ff inset,
+    0 0 0 4px rgba(112, 200, 255, 0.14);
 }
-.auth-form :deep(.el-input__inner) {
+.auth-form :deep(.el-input__inner),
+.auth-form :deep(.el-select__selected-item) {
   font-size: 15px;
+  color: #ffffff;
+}
+.auth-form :deep(.el-input__inner::placeholder),
+.auth-form :deep(.el-select__placeholder) {
+  color: rgba(196, 218, 246, 0.56);
+}
+.auth-form :deep(.el-input__inner:-webkit-autofill) {
+  -webkit-text-fill-color: #ffffff;
+  transition: background-color 9999s ease-out 0s;
+}
+.auth-form :deep(.el-input__prefix),
+.auth-form :deep(.el-input__suffix),
+.auth-form :deep(.el-select__caret) {
+  color: rgba(196, 218, 246, 0.78);
 }
 .auth-form :deep(.el-input__prefix) {
   margin-right: 6px;
-  color: var(--swjtu-muted);
 }
 .submit-button {
   width: 100%;
   height: 46px;
-  margin-top: 6px;
+  margin-top: 8px;
   border-radius: var(--swjtu-radius-sm);
   font-size: 15.5px;
   font-weight: 600;
   letter-spacing: 2px;
-  background: linear-gradient(95deg, var(--swjtu-navy) 0%, var(--swjtu-cobalt) 100%);
-  border-color: var(--swjtu-cobalt);
-  box-shadow: 0 6px 16px rgba(10, 81, 174, 0.2);
+  color: #ffffff;
+  background: linear-gradient(95deg, #0a51ae 0%, #0075b7 54%, #0091d3 100%);
+  border: 1px solid rgba(152, 216, 255, 0.36);
+  box-shadow: 0 8px 22px rgba(0, 117, 183, 0.34);
+  transition: transform var(--swjtu-dur-fast) var(--swjtu-ease-fast),
+              box-shadow var(--swjtu-dur-fast) var(--swjtu-ease-fast),
+              filter var(--swjtu-dur-fast) var(--swjtu-ease-fast);
 }
 .submit-button:hover {
-  background: linear-gradient(95deg, var(--swjtu-navy-deep) 0%, var(--swjtu-navy) 100%);
-  border-color: var(--swjtu-navy);
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(0, 145, 211, 0.42);
 }
 .submit-button :deep(.el-icon) {
   margin-left: 12px;
 }
-.login-panel-footer {
+
+/* 底部统一通栏 */
+.login-footer {
+  position: relative;
+  z-index: 2;
   display: flex;
-  justify-content: center;
-  color: var(--swjtu-muted);
-  font-size: 12.5px;
-  padding-top: 12px;
-  border-top: 1px solid var(--swjtu-border-light);
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding-top: 16px;
+  font-size: 13.5px;
+  color: #dbe9fb;
+  letter-spacing: 1.4px;
 }
+
 .register-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -476,21 +603,88 @@ async function handleRegister() {
   width: 100%;
 }
 
-@media (max-width: 1100px) {
-  .login-story { padding: 34px; }
-  .login-panel { padding: 32px 34px 24px; }
-  .story-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+@media (max-width: 1240px) {
+  .login-page {
+    padding: 30px 36px 22px;
+  }
+  .login-stage {
+    grid-template-columns: minmax(0, 1.18fr) minmax(370px, 412px);
+    gap: 32px;
+  }
+  .title-block h1 {
+    font-size: clamp(22px, 2.35vw, 32px);
+    letter-spacing: 1.4px;
+  }
+  .motto-showcase {
+    padding: 14px 18px;
+  }
+  .motto-grid {
+    font-size: 14.5px;
+    gap: 10px;
+  }
 }
-@media (max-width: 760px) {
-  .login-page { grid-template-columns: 1fr; }
-  .login-story { min-height: 220px; padding: 24px; }
-  .login-university { width: 196px; }
-  .login-story-content { margin: 0; padding: 28px 0 8px; }
-  .login-story h1 { font-size: 28px; letter-spacing: 2px; }
-  .login-eyebrow { margin-bottom: 10px; font-size: 11.5px; }
-  .story-rule, .story-footer, .login-arch-ornament { display: none; }
-  .login-panel { padding: 24px 22px; min-height: calc(100vh - 220px); }
-  .login-form-wrap { padding: 28px 0 32px; }
-  .register-row { grid-template-columns: 1fr; gap: 0; }
+@media (max-width: 960px) {
+  .login-page {
+    padding: 22px 20px 20px;
+  }
+  .login-campus-layer {
+    inset: -8px;
+    width: auto;
+    height: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .login-campus {
+    object-position: 78% 46%;
+  }
+  .login-campus-scrim {
+    background: linear-gradient(150deg, rgba(5, 28, 72, 0.88) 0%, rgba(9, 50, 120, 0.78) 55%, rgba(6, 33, 82, 0.92) 100%);
+  }
+  .login-topbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .login-university {
+    width: 196px;
+  }
+  .panel-top-links {
+    gap: 14px;
+  }
+  .login-stage {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px 0 16px;
+  }
+  .login-story-content {
+    margin-top: 8px;
+    gap: 14px;
+  }
+  .title-block h1 {
+    white-space: normal;
+    font-size: 25px;
+    letter-spacing: 1.5px;
+  }
+  .login-subtitle {
+    font-size: 11px;
+    margin-top: 8px;
+  }
+  .story-rule,
+  .motto-showcase {
+    display: none;
+  }
+  .login-panel {
+    justify-content: center;
+  }
+  .login-card-wrap {
+    max-width: 440px;
+    padding: 4px 0 12px;
+  }
+  .login-card-body {
+    padding: 24px 20px 26px;
+  }
+  .register-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
 }
 </style>

@@ -19,12 +19,12 @@
     </el-card>
     <div class="teacher-actions">
       <router-link to="/teacher/chapter-bank">
-        <span class="action-code">01 · QUESTION BANK</span>
-        <strong>管理客观题库</strong>
+        <div class="action-head"><span class="action-num">01</span><strong>管理客观题库</strong></div>
+        <span class="action-en">QUESTION BANK</span>
       </router-link>
       <router-link to="/exams/grading">
-        <span class="action-code">02 · EXAM GRADING</span>
-        <strong>进入考试批阅</strong>
+        <div class="action-head"><span class="action-num">02</span><strong>进入考试批阅</strong></div>
+        <span class="action-en">EXAM GRADING</span>
       </router-link>
     </div>
   </div>
@@ -72,11 +72,28 @@ onMounted(async () => {
               border-color var(--swjtu-dur-fast) var(--swjtu-ease-fast),
               box-shadow var(--swjtu-dur-base) var(--swjtu-ease-base);
 }
-.action-code {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+.action-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.action-num {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--swjtu-radius-sm);
+  background: var(--swjtu-tint);
   color: var(--swjtu-cobalt);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.action-en {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--swjtu-muted);
 }
 .teacher-actions strong {
   font-size: 18px;

@@ -25,7 +25,6 @@
     <div class="sidebar-motto" aria-label="学校精神">
       <span class="motto-line" aria-hidden="true"></span>
       <p>竢实扬华 · 自强不息</p>
-      <span>西南交通大学</span>
     </div>
   </div>
 </template>

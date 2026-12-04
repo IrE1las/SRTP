@@ -1,6 +1,6 @@
 <template>
   <section class="op-page exam-page" v-loading="loading"><router-link class="op-back" :to="listPath">← 返回考试管理</router-link>
-    <header class="exam-masthead"><div><p class="exam-kicker">标准站 · 考试安排</p><h1>{{ current?.status === 'published' ? '考试详情' : current ? '编辑考试草稿' : '新建考试' }}</h1><p class="op-muted">时间统一按北京时间填写和显示。</p></div><span v-if="current" class="exam-badge" :class="current.status">{{ examStates[current.status] }}</span></header>
+    <header class="exam-masthead"><div><h1>{{ current?.status === 'published' ? '考试详情' : current ? '编辑考试草稿' : '新建考试' }}</h1></div><span v-if="current" class="exam-badge" :class="current.status">{{ examStates[current.status] }}</span></header>
     <el-alert v-if="notice" :title="notice" type="error" :closable="false" role="alert" />
     <template v-if="!loading && ready">
       <nav v-if="published" class="swjtu-tabs" role="tablist" aria-label="考试详情分类">

@@ -2,7 +2,6 @@
   <section class="op-page exam-page" v-loading="loading">
     <header class="exam-masthead">
       <div>
-        <p class="exam-kicker">STANDARD STATION · EXAM GRADING</p>
         <h1>考试批阅</h1>
       </div>
       <div class="exam-tools">

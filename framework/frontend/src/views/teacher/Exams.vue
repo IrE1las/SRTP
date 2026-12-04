@@ -1,6 +1,6 @@
 <template>
   <section class="op-page exam-page" v-loading="loading">
-    <header class="exam-masthead"><div><p class="exam-kicker">STANDARD STATION · EXAM MANAGEMENT</p><h1>考试管理</h1></div><div class="exam-tools"><router-link to="/exams/grading">考试批阅</router-link><el-button @click="load">刷新列表</el-button><router-link class="el-button el-button--primary" to="/exams/manage/new">新建考试</router-link></div></header>
+    <header class="exam-masthead"><div><h1>考试管理</h1></div><div class="exam-tools"><router-link to="/exams/grading">考试批阅</router-link><el-button @click="load">刷新列表</el-button><router-link class="el-button el-button--primary" to="/exams/manage/new">新建考试</router-link></div></header>
     <el-alert v-if="notice" :title="notice" type="error" :closable="false" role="alert" />
     <section class="exam-list-panel"><div class="exam-list-toolbar"><strong>{{ user.role === 'admin' ? '全部考试' : '我发布的考试' }}</strong><p>共 {{ total }} 场 · 时间为北京时间</p></div>
       <el-table :data="items" empty-text="暂无考试，点击“新建考试”开始设置。">
